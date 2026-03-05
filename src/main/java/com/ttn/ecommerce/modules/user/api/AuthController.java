@@ -10,10 +10,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ttn.ecommerce.modules.user.application.UserService;
-import com.ttn.ecommerce.modules.user.application.dto.AuthResponse;
-import com.ttn.ecommerce.modules.user.application.dto.LoginRequest;
-import com.ttn.ecommerce.modules.user.application.dto.RegisterRequest;
-import com.ttn.ecommerce.modules.user.application.dto.UserResponse;
+import com.ttn.ecommerce.modules.user.application.dto.response.AuthResponse;
+import com.ttn.ecommerce.modules.user.application.dto.response.UserDetailResponse;
+import com.ttn.ecommerce.modules.user.application.dto.request.LoginRequest;
+import com.ttn.ecommerce.modules.user.application.dto.request.RegisterRequest;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
 import jakarta.validation.Valid;
@@ -27,7 +27,7 @@ public class AuthController {
   private final UserService userService;
 
   @PostMapping("/register")
-  public ResponseEntity<ApiResponse<UserResponse>> register(
+  public ResponseEntity<ApiResponse<UserDetailResponse>> register(
           @Valid @RequestBody RegisterRequest request) {
     return ResponseEntity.status(HttpStatus.CREATED)
       .body(ApiResponse.ok(userService.register(request), "Đăng ký thành công"));

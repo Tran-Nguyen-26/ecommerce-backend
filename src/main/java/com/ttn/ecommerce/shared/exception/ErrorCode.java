@@ -20,6 +20,8 @@ public enum ErrorCode {
   USER_NOT_FOUND        ("USER_001", "Không tìm thấy người dùng",         HttpStatus.NOT_FOUND),
   EMAIL_ALREADY_EXISTS  ("USER_002", "Email đã được sử dụng",             HttpStatus.CONFLICT),
   ADDRESS_NOT_FOUND     ("USER_003", "Không tìm thấy địa chỉ",            HttpStatus.NOT_FOUND),
+  PASSWORD_NOT_MATCH    ("USER_004", "Mật khẩu xác nhận không khớp",    HttpStatus.BAD_REQUEST),
+  SAME_PASSWORD         ("USER_005", "Mật khẩu mới không được giống cũ", HttpStatus.BAD_REQUEST),
 
   // ── Catalog ────────────────────────────────────
   PRODUCT_NOT_FOUND     ("CAT_001",  "Không tìm thấy sản phẩm",           HttpStatus.NOT_FOUND),
@@ -40,7 +42,19 @@ public enum ErrorCode {
   // ── Payment ────────────────────────────────────
   PAYMENT_NOT_FOUND     ("PAY_001",  "Không tìm thấy thông tin thanh toán", HttpStatus.NOT_FOUND),
   PAYMENT_ALREADY_EXISTS("PAY_002",  "Đơn hàng đã có giao dịch thanh toán", HttpStatus.CONFLICT),
-  INVALID_PAYMENT_SIGN  ("PAY_003",  "Chữ ký thanh toán không hợp lệ",     HttpStatus.BAD_REQUEST);
+  INVALID_PAYMENT_SIGN  ("PAY_003",  "Chữ ký thanh toán không hợp lệ",     HttpStatus.BAD_REQUEST),
+
+  // ── File image ────────────────────────────────────
+  FILE_UPLOAD_FAILED ("FILE_001", "Upload file thất bại",        HttpStatus.INTERNAL_SERVER_ERROR),
+  FILE_EMPTY         ("FILE_002", "File không được để trống",     HttpStatus.BAD_REQUEST),
+  FILE_TOO_LARGE     ("FILE_003", "File không được vượt quá 5MB", HttpStatus.BAD_REQUEST),
+  FILE_INVALID_TYPE  ("FILE_004", "Chỉ chấp nhận file ảnh",      HttpStatus.BAD_REQUEST),
+
+  // ── Voucher ────────────────────────────────────
+  VOUCHER_NOT_FOUND    ("VOU_001", "Voucher không tồn tại",          HttpStatus.NOT_FOUND),
+  VOUCHER_EXPIRED      ("VOU_002", "Voucher đã hết hạn hoặc hết lượt",HttpStatus.BAD_REQUEST),
+  VOUCHER_MIN_ORDER    ("VOU_003", "Không đủ điều kiện dùng voucher", HttpStatus.BAD_REQUEST),
+  VOUCHER_ALREADY_EXISTS("VOU_004","Mã voucher đã tồn tại",          HttpStatus.CONFLICT);
 
   private final String code;
   private final String message;

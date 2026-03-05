@@ -11,11 +11,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ttn.ecommerce.modules.order.application.dto.AddToCartRequest;
-import com.ttn.ecommerce.modules.order.application.dto.CartResponse;
-import com.ttn.ecommerce.modules.order.application.dto.OrderResponse;
-import com.ttn.ecommerce.modules.order.application.dto.PlaceOrderRequest;
-import com.ttn.ecommerce.modules.order.application.dto.UpdateCartRequest;
+import com.ttn.ecommerce.modules.order.application.dto.request.AddToCartRequest;
+import com.ttn.ecommerce.modules.order.application.dto.response.CartResponse;
+import com.ttn.ecommerce.modules.order.application.dto.response.OrderResponse;
+import com.ttn.ecommerce.modules.order.application.dto.request.PlaceOrderRequest;
+import com.ttn.ecommerce.modules.order.application.dto.request.UpdateCartRequest;
 import com.ttn.ecommerce.modules.order.application.port.CatalogPort;
 import com.ttn.ecommerce.modules.order.application.port.InventoryPort;
 import com.ttn.ecommerce.modules.order.application.port.UserPort;
@@ -34,6 +34,7 @@ import com.ttn.ecommerce.shared.event.events.OrderCancelledEvent;
 import com.ttn.ecommerce.shared.event.events.OrderCreatedEvent;
 import com.ttn.ecommerce.shared.exception.BusinessException;
 import com.ttn.ecommerce.shared.exception.ErrorCode;
+import com.ttn.ecommerce.shared.shipping.ShippingFeeCalculator;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,6 +50,8 @@ public class OrderService {
   private final CartItemJpaRepository           cartItemRepository;
   private final OrderJpaRepository              orderRepository;
   private final OrderStatusHistoryJpaRepository historyRepository;
+  private final ShippingFeeCalculator shippingFeeCalculator;
+  private final VoucherService voucherService;
 
   // ── Ports — giao tiếp với module khác ─────────────────
   private final InventoryPort inventoryPort;   
@@ -164,10 +167,13 @@ public class OrderService {
     }
 
     // 4. Tạo Order
-    BigDecimal shippingFee    = BigDecimal.valueOf(30000);
-    BigDecimal discountAmount = BigDecimal.ZERO;
+    BigDecimal shippingFee    = shippingFeeCalculator.calculate(
+        address.province(), subtotal);
+    BigDecimal discountAmount = voucherService.calculateDiscount(
+        request.voucherCode(), subtotal);
     BigDecimal totalAmount    = subtotal
-      .add(shippingFee).subtract(discountAmount);
+      .add(shippingFee)
+      .subtract(discountAmount);
 
     Order order = new Order();
     order.setUserId(userId);
@@ -199,6 +205,8 @@ public class OrderService {
       .toList();
 
     eventPublisher.publish(new OrderCreatedEvent(saved.getId(), userId, eventItems));
+
+    voucherService.useVoucher(request.voucherCode());
 
     log.info("Order created: {}", saved.getId());
     return OrderResponse.from(saved);

@@ -30,7 +30,7 @@ public class InventoryEventHandler {
 
   // Thanh toán thành công → commit stock (trừ hàng thật)
   @EventListener
-public void onPaymentCompleted(PaymentCompletedEvent event) {
+  public void onPaymentCompleted(PaymentCompletedEvent event) {
     log.info("Commit stock for order: {}", event.getOrderId());
     event.getItems().forEach(item ->
       inventoryService.commitStock(

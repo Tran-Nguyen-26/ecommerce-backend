@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ttn.ecommerce.modules.inventory.application.dto.response.StockResponse;
+import com.ttn.ecommerce.modules.inventory.application.dto.response.StockTransactionResponse;
 import com.ttn.ecommerce.modules.inventory.application.InventoryService;
-import com.ttn.ecommerce.modules.inventory.application.dto.StockResponse;
-import com.ttn.ecommerce.modules.inventory.application.dto.StockTransactionResponse;
-import com.ttn.ecommerce.modules.inventory.application.dto.StockUpdateRequest;
+import com.ttn.ecommerce.modules.inventory.application.dto.request.StockUpdateRequest;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
 import jakarta.validation.Valid;

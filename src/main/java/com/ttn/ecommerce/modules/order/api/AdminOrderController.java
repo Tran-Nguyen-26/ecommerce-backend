@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ttn.ecommerce.modules.order.application.OrderService;
-import com.ttn.ecommerce.modules.order.application.dto.OrderResponse;
+import com.ttn.ecommerce.modules.order.application.dto.response.OrderResponse;
 import com.ttn.ecommerce.modules.order.domain.Order;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 

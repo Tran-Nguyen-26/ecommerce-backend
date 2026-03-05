@@ -13,11 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ttn.ecommerce.modules.catalog.application.CatalogService;
-import com.ttn.ecommerce.modules.catalog.application.dto.ProductRequest;
-import com.ttn.ecommerce.modules.catalog.application.dto.ProductResponse;
-import com.ttn.ecommerce.modules.catalog.application.dto.VariantRequest;
-import com.ttn.ecommerce.modules.catalog.application.dto.VariantResponse;
+import com.ttn.ecommerce.modules.catalog.application.ProductService;
+import com.ttn.ecommerce.modules.catalog.application.dto.request.ProductRequest;
+import com.ttn.ecommerce.modules.catalog.application.dto.response.ProductResponse;
+import com.ttn.ecommerce.modules.catalog.application.dto.request.VariantRequest;
+import com.ttn.ecommerce.modules.catalog.application.dto.response.VariantResponse;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
 import jakarta.validation.Valid;
@@ -29,13 +29,13 @@ import lombok.RequiredArgsConstructor;
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminProductController {
 
-  private final CatalogService catalogService;
+  private final ProductService productService;
 
   @PostMapping
   public ResponseEntity<ApiResponse<ProductResponse>> create(
           @Valid @RequestBody ProductRequest request) {
     return ResponseEntity.status(HttpStatus.CREATED)
-      .body(ApiResponse.ok(catalogService.createProduct(request),"Tạo sản phẩm thành công"));
+      .body(ApiResponse.ok(productService.createProduct(request),"Tạo sản phẩm thành công"));
   }
 
   @PutMapping("/{id}")
@@ -43,7 +43,7 @@ public class AdminProductController {
           @PathVariable UUID id,
           @Valid @RequestBody ProductRequest request) {
     return ResponseEntity.ok(
-      ApiResponse.ok(catalogService.updateProduct(id, request)));
+      ApiResponse.ok(productService.updateProduct(id, request)));
   }
 
   @PostMapping("/{id}/variants")
@@ -51,12 +51,12 @@ public class AdminProductController {
           @PathVariable UUID id,
           @Valid @RequestBody VariantRequest request) {
     return ResponseEntity.status(HttpStatus.CREATED)
-      .body(ApiResponse.ok(catalogService.addVariant(id, request)));
+      .body(ApiResponse.ok(productService.addVariant(id, request)));
   }
 
   @DeleteMapping("/{id}")
   public ResponseEntity<ApiResponse<Void>> delete(@PathVariable UUID id) {
-    catalogService.deleteProduct(id);
+    productService.deleteProduct(id);
     return ResponseEntity.ok(ApiResponse.ok("Xóa sản phẩm thành công"));
   }
 }

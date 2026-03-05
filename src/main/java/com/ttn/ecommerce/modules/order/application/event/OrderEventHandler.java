@@ -3,7 +3,6 @@ package com.ttn.ecommerce.modules.order.application.event;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import com.ttn.ecommerce.modules.order.domain.Order;
@@ -24,14 +23,12 @@ public class OrderEventHandler {
   private final OrderJpaRepository orderRepository;
   private final OrderStatusHistoryJpaRepository historyRepository;
 
-  @EventListener
   public void onPaymentCompleted(PaymentCompletedEvent event) {
     log.info("Confirm order: {}", event.getOrderId());
     updateStatus(event.getOrderId(),
       Order.OrderStatus.CONFIRMED, "Thanh toán thành công", "SYSTEM");
   }
 
-  @EventListener
   public void onPaymentFailed(PaymentFailedEvent event) {
     log.info("Cancel order due to payment failure: {}",
               event.getOrderId());

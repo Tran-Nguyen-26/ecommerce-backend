@@ -2,6 +2,8 @@ package com.ttn.ecommerce.modules.user.domain;
 
 import java.time.LocalDateTime;
 
+import org.springframework.data.annotation.LastModifiedDate;
+
 import com.ttn.ecommerce.shared.domain.BaseEntity;
 
 import jakarta.persistence.Column;
@@ -38,6 +40,10 @@ public class User extends BaseEntity {
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
   private UserStatus status = UserStatus.ACTIVE;
+
+  @LastModifiedDate
+  @Column(name = "updated_at")
+  private LocalDateTime updatedAt;
 
   @Column(name = "deleted_at")
   private LocalDateTime deletedAt;

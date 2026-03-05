@@ -10,6 +10,7 @@ public interface UserPort {
   record AddressSnapshot(
     String fullName,
     String phone,
-    String fullAddress   // street, ward, district, province
+    String fullAddress,   // street, ward, district, province
+    String province
   ) {}
 }

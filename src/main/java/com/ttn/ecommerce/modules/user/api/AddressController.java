@@ -16,8 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ttn.ecommerce.modules.user.application.AddressService;
-import com.ttn.ecommerce.modules.user.application.dto.AddressRequest;
-import com.ttn.ecommerce.modules.user.application.dto.AddressResponse;
+import com.ttn.ecommerce.modules.user.application.dto.request.AddressRequest;
+import com.ttn.ecommerce.modules.user.application.dto.response.AddressResponse;
 import com.ttn.ecommerce.modules.user.domain.User;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 

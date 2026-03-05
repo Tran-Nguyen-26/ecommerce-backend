@@ -1,28 +1,19 @@
 package com.ttn.ecommerce.modules.catalog.application;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.ttn.ecommerce.modules.catalog.infrastructure.CategoryJpaRepository;
-import com.ttn.ecommerce.modules.catalog.infrastructure.ProductJpaRepository;
-import com.ttn.ecommerce.modules.catalog.infrastructure.ProductVariantJpaRepository;
 import com.ttn.ecommerce.shared.exception.BusinessException;
 import com.ttn.ecommerce.shared.exception.ErrorCode;
-import com.ttn.ecommerce.modules.catalog.application.dto.CategoryRequest;
-import com.ttn.ecommerce.modules.catalog.application.dto.CategoryResponse;
-import com.ttn.ecommerce.modules.catalog.application.dto.ProductRequest;
-import com.ttn.ecommerce.modules.catalog.application.dto.ProductResponse;
-import com.ttn.ecommerce.modules.catalog.application.dto.VariantRequest;
-import com.ttn.ecommerce.modules.catalog.application.dto.VariantResponse;
+import com.ttn.ecommerce.shared.storage.CloudinaryService;
+import com.ttn.ecommerce.modules.catalog.application.dto.request.CategoryRequest;
+import com.ttn.ecommerce.modules.catalog.application.dto.response.CategoryResponse;
 import com.ttn.ecommerce.modules.catalog.domain.Category;
-import com.ttn.ecommerce.modules.catalog.domain.Product;
-import com.ttn.ecommerce.modules.catalog.domain.ProductVariant;
 
 import lombok.RequiredArgsConstructor;
 
@@ -32,35 +23,30 @@ import lombok.RequiredArgsConstructor;
 public class CatalogService {
 
   private final CategoryJpaRepository     categoryRepository;
-  private final ProductJpaRepository      productRepository;
-  private final ProductVariantJpaRepository variantRepository;
+  private final CloudinaryService cloudinaryService;
 
   // ── Categories ────────────────────────────────────────
 
-  @Transactional(readOnly = true)
-  public List<CategoryResponse> getAllCategories() {
-    // Chỉ lấy root categories — children được load đệ quy
-    return categoryRepository
-      .findAllByParentIsNullAndStatus(Category.CategoryStatus.ACTIVE)
-      .stream()
-      .map(CategoryResponse::from)
-      .toList();
-  }
-
-  public CategoryResponse createCategory(CategoryRequest request) {
-    if (categoryRepository.existsBySlug(request.slug())) {
+  public CategoryResponse createCategory(CategoryRequest request, MultipartFile image) {
+    if (categoryRepository.existsBySlug(request.getSlug())) {
       throw new BusinessException(ErrorCode.SLUG_ALREADY_EXISTS);
     }
 
+    // Upload ảnh lên Cloudinary nếu có
+    String imageUrl = null;
+    if (image != null && !image.isEmpty()) {
+      imageUrl = cloudinaryService.upload(image, "categories", request.getSlug());
+    }
+
     Category category = new Category();
-    category.setName(request.name());
-    category.setSlug(request.slug());
-    category.setImageUrl(request.imageUrl());
-    category.setSortOrder(request.sortOrder());
+    category.setName(request.getName());
+    category.setSlug(request.getSlug());
+    category.setImageUrl(imageUrl);
+    category.setSortOrder(request.getSortOrder());
 
     // Nếu có parentId thì set category cha
-    if (request.parentId() != null) {
-      Category parent = categoryRepository.findById(request.parentId())
+    if (request.getParentId() != null) {
+      Category parent = categoryRepository.findById(request.getParentId())
         .orElseThrow(() -> new BusinessException(ErrorCode.CATEGORY_NOT_FOUND));
       category.setParent(parent);
     }
@@ -76,127 +62,36 @@ public class CatalogService {
     categoryRepository.save(category);
   }
 
-  public CategoryResponse updateCategory(UUID id, CategoryRequest request) {
+  public CategoryResponse updateCategory(UUID id, CategoryRequest request, MultipartFile image) {
     Category category = categoryRepository.findById(id)
       .orElseThrow(() -> new BusinessException(ErrorCode.CATEGORY_NOT_FOUND));
 
-    if (!category.getSlug().equals(request.slug())
-        && categoryRepository.existsBySlug(request.slug())) {
+    if (!category.getSlug().equals(request.getSlug())
+        && categoryRepository.existsBySlug(request.getSlug())) {
       throw new BusinessException(ErrorCode.SLUG_ALREADY_EXISTS);
     }
 
-    category.setName(request.name());
-    category.setSlug(request.slug());
-    category.setImageUrl(request.imageUrl());
-    category.setSortOrder(request.sortOrder());
+    // Nếu có ảnh mới → xóa ảnh cũ trên Cloudinary rồi upload mới
+    if (image != null && !image.isEmpty()) {
+      cloudinaryService.delete(category.getImageUrl());
+      String newImageUrl = cloudinaryService.upload(image, "categories", request.getSlug());
+      category.setImageUrl(newImageUrl);
+    }
+
+    category.setName(request.getName());
+    category.setSlug(request.getSlug());
+    category.setSortOrder(request.getSortOrder());
+
+    if (request.getParentId() != null) {
+      Category parent = categoryRepository
+        .findById(request.getParentId())
+        .orElseThrow(() -> new BusinessException(ErrorCode.CATEGORY_NOT_FOUND));
+      category.setParent(parent);
+    } else {
+      category.setParent(null);
+    }
 
     return CategoryResponse.from(categoryRepository.save(category));
   }
 
-  // ── Products — Public ─────────────────────────────────
-
-  @Transactional(readOnly = true)
-  public Page<ProductResponse> getProducts(UUID categoryId, String search, Pageable pageable) {
-
-    Page<Product> page;
-
-    if (search != null && !search.isBlank()) {
-      page = productRepository
-        .findAllByNameContainingIgnoreCaseAndStatusAndDeletedAtIsNull(
-          search, Product.ProductStatus.ACTIVE, pageable);
-    } else if (categoryId != null) {
-      page = productRepository
-        .findAllByCategoryIdAndStatusAndDeletedAtIsNull(
-          categoryId, Product.ProductStatus.ACTIVE, pageable);
-    } else {
-      page = productRepository
-        .findAllByStatusAndDeletedAtIsNull(
-          Product.ProductStatus.ACTIVE, pageable);
-    }
-
-    return page.map(ProductResponse::from);
-  }
-
-  @Transactional(readOnly = true)
-  public ProductResponse getProductBySlug(String slug) {
-    Product product = productRepository
-      .findBySlugAndDeletedAtIsNull(slug)
-      .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
-    return ProductResponse.from(product);
-  }
-
-  // ── Products — Admin ──────────────────────────────────
-
-  public ProductResponse createProduct(ProductRequest request) {
-    if (productRepository.existsBySlug(request.slug())) {
-      throw new BusinessException(ErrorCode.SLUG_ALREADY_EXISTS);
-    }
-
-    Category category = categoryRepository.findById(request.categoryId())
-      .orElseThrow(() -> new BusinessException(ErrorCode.CATEGORY_NOT_FOUND));
-
-    Product product = new Product();
-    product.setName(request.name());
-    product.setSlug(request.slug());
-    product.setDescription(request.description());
-    product.setCategory(category);
-
-    if (request.status() != null) {
-      product.setStatus(Product.ProductStatus.valueOf(request.status()));
-    }
-
-    return ProductResponse.from(productRepository.save(product));
-  }
-
-  public ProductResponse updateProduct(UUID id, ProductRequest request) {
-    Product product = productRepository.findById(id)
-      .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
-
-    // Kiểm tra slug trùng (trừ chính nó)
-    if (!product.getSlug().equals(request.slug())
-          && productRepository.existsBySlug(request.slug())) {
-      throw new BusinessException(ErrorCode.SLUG_ALREADY_EXISTS);
-    }
-
-    Category category = categoryRepository.findById(request.categoryId())
-      .orElseThrow(() -> new BusinessException(ErrorCode.CATEGORY_NOT_FOUND));
-
-    product.setName(request.name());
-    product.setSlug(request.slug());
-    product.setDescription(request.description());
-    product.setCategory(category);
-
-    if (request.status() != null) {
-      product.setStatus(Product.ProductStatus.valueOf(request.status()));
-    }
-
-    return ProductResponse.from(productRepository.save(product));
-  }
-
-  public VariantResponse addVariant(UUID productId, VariantRequest request) {
-    if (variantRepository.existsBySku(request.sku())) {
-      throw new BusinessException(ErrorCode.SLUG_ALREADY_EXISTS);
-    }
-
-    Product product = productRepository.findById(productId)
-      .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
-
-    ProductVariant variant = new ProductVariant();
-    variant.setProduct(product);
-    variant.setSku(request.sku());
-    variant.setName(request.name());
-    variant.setAttributes(request.attributes());
-    variant.setPrice(request.price());
-    variant.setOriginalPrice(request.originalPrice());
-    variant.setImageUrl(request.imageUrl());
-
-    return VariantResponse.from(variantRepository.save(variant));
-  }
-
-  public void deleteProduct(UUID id) {
-    Product product = productRepository.findById(id)
-      .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
-    product.setDeletedAt(LocalDateTime.now());
-    productRepository.save(product);  // soft delete
-  }
 }

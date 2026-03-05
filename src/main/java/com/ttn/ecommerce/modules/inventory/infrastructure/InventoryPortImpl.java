@@ -5,6 +5,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 import com.ttn.ecommerce.modules.inventory.application.InventoryService;
+import com.ttn.ecommerce.modules.inventory.application.dto.response.StockCheckResponse;
 import com.ttn.ecommerce.modules.order.application.port.InventoryPort;
 
 import lombok.RequiredArgsConstructor;
@@ -33,5 +34,10 @@ public class InventoryPortImpl implements InventoryPort {
   @Override
   public void commit(String sku, int quantity, UUID orderId) {
     inventoryService.commitStock(sku, quantity, orderId);
+  }
+
+  @Override
+  public StockCheckResponse checkStock(String sku) {
+    return inventoryService.checkStock(sku);
   }
 }

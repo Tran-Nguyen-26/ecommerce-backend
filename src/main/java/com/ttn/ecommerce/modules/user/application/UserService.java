@@ -4,15 +4,21 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ttn.ecommerce.infrastructure.security.JwtService;
-import com.ttn.ecommerce.modules.user.application.dto.AuthResponse;
-import com.ttn.ecommerce.modules.user.application.dto.LoginRequest;
-import com.ttn.ecommerce.modules.user.application.dto.RegisterRequest;
-import com.ttn.ecommerce.modules.user.application.dto.UserResponse;
+import com.ttn.ecommerce.modules.user.application.dto.response.AuthResponse;
+import com.ttn.ecommerce.modules.user.application.dto.response.UserDetailResponse;
+import com.ttn.ecommerce.modules.user.application.dto.request.AdminUpdateUserStatusRequest;
+import com.ttn.ecommerce.modules.user.application.dto.request.ChangePasswordRequest;
+import com.ttn.ecommerce.modules.user.application.dto.request.LoginRequest;
+import com.ttn.ecommerce.modules.user.application.dto.request.RegisterRequest;
+import com.ttn.ecommerce.modules.user.application.dto.request.UpdateProfileRequest;
+import com.ttn.ecommerce.modules.user.application.dto.response.UserResponse;
 import com.ttn.ecommerce.modules.user.domain.RefreshToken;
 import com.ttn.ecommerce.modules.user.domain.User;
 import com.ttn.ecommerce.modules.user.infrastructure.RefreshTokenJpaRepository;
@@ -36,7 +42,7 @@ public class UserService {
   private long refreshExpiration;
 
   // ── Register ──────────────────────────────────────────
-  public UserResponse register(RegisterRequest request) {
+  public UserDetailResponse register(RegisterRequest request) {
     if (userRepository.existsByEmail(request.email())) {
       throw new BusinessException(ErrorCode.EMAIL_ALREADY_EXISTS);
     }
@@ -47,7 +53,7 @@ public class UserService {
     user.setFullName(request.fullName());
     user.setPhone(request.phone());
 
-    return UserResponse.from(userRepository.save(user));
+    return UserDetailResponse.from(userRepository.save(user));
   }
 
   // ── Login ─────────────────────────────────────────────
@@ -96,12 +102,84 @@ public class UserService {
       });
   }
 
-  // ── Get current user ──────────────────────────────────
-  @Transactional(readOnly = true)
-  public UserResponse getMe(UUID userId) {
+  // ── Change Password ───────────────────────────────────
+  public void changePassword(UUID userId, ChangePasswordRequest request) {
+    // Kiểm tra confirmPassword khớp
+    if (!request.newPassword().equals(request.confirmPassword())) {
+      throw new BusinessException(ErrorCode.PASSWORD_NOT_MATCH);
+    }
+
     User user = userRepository.findById(userId)
       .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
-    return UserResponse.from(user);
+
+    // Kiểm tra mật khẩu hiện tại đúng không
+    if (!passwordEncoder.matches(
+            request.currentPassword(), user.getPasswordHash())) {
+        throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
+    }
+
+    // Không cho đặt lại mật khẩu cũ
+    if (passwordEncoder.matches(
+            request.newPassword(), user.getPasswordHash())) {
+      throw new BusinessException(ErrorCode.SAME_PASSWORD);
+    }
+
+    user.setPasswordHash(
+        passwordEncoder.encode(request.newPassword()));
+    userRepository.save(user);
+
+    // Revoke tất cả refresh token → buộc đăng nhập lại
+    refreshTokenRepository.deleteAllByUserId(userId);
+  }
+
+  // ── Get current user ──────────────────────────────────
+  @Transactional(readOnly = true)
+  public UserDetailResponse getMe(UUID userId) {
+    User user = userRepository.findById(userId)
+      .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+    return UserDetailResponse.from(user);
+  }
+
+  // ── Update Profile ────────────────────────────────────
+  public UserDetailResponse updateProfile(UUID userId,
+                                          UpdateProfileRequest request) {
+    User user = userRepository.findById(userId)
+      .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+    user.setFullName(request.fullName());
+    user.setPhone(request.phone());
+
+    return UserDetailResponse.from(userRepository.save(user));
+  }
+
+  // ── Admin: Get All Users ──────────────────────────────
+  @Transactional(readOnly = true)
+  public Page<UserDetailResponse> getAllUsers(String search, Pageable pageable) {
+    if (search != null && !search.isBlank()) {
+      return userRepository
+        .findAllByEmailContainingIgnoreCaseOrFullNameContainingIgnoreCase(
+          search, search, pageable)
+        .map(UserDetailResponse::from);
+    }
+    return userRepository.findAll(pageable)
+      .map(UserDetailResponse::from);
+  }
+
+  // ── Admin: Update User Status ─────────────────────────
+  public UserDetailResponse updateUserStatus(UUID userId,
+          AdminUpdateUserStatusRequest request) {
+    User user = userRepository.findById(userId)
+      .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+    // Không cho ban chính mình
+    user.setStatus(request.status());
+
+    // Nếu ban → revoke tất cả token
+    if (request.status() == User.UserStatus.BANNED) {
+      refreshTokenRepository.deleteAllByUserId(userId);
+    }
+
+    return UserDetailResponse.from(userRepository.save(user));
   }
 
   // ── Helper ────────────────────────────────────────────

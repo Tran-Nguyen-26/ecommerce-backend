@@ -7,9 +7,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ttn.ecommerce.modules.inventory.application.dto.StockResponse;
-import com.ttn.ecommerce.modules.inventory.application.dto.StockTransactionResponse;
-import com.ttn.ecommerce.modules.inventory.application.dto.StockUpdateRequest;
+import com.ttn.ecommerce.modules.inventory.application.dto.response.StockCheckResponse;
+import com.ttn.ecommerce.modules.inventory.application.dto.response.StockResponse;
+import com.ttn.ecommerce.modules.inventory.application.dto.response.StockTransactionResponse;
+import com.ttn.ecommerce.modules.inventory.application.dto.request.StockUpdateRequest;
 import com.ttn.ecommerce.modules.inventory.domain.Stock;
 import com.ttn.ecommerce.modules.inventory.domain.StockTransaction;
 import com.ttn.ecommerce.modules.inventory.infrastructure.StockJpaRepository;
@@ -61,6 +62,16 @@ public class InventoryService {
     logTransaction(sku, request.delta(),request.type(), null, request.note());
 
     return StockResponse.from(stock);
+  }
+
+  @Transactional(readOnly = true)
+  public StockCheckResponse checkStock(String sku) {
+    Stock stock = getStockBySku(sku);
+    return new StockCheckResponse(
+      sku,
+      stock.getAvailable(),
+      stock.getAvailable() > 0
+    );
   }
 
   // ── Order: Kiểm tra đủ hàng ────────────────────

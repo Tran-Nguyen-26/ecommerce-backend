@@ -1,5 +1,7 @@
 package com.ttn.ecommerce.modules.order.api;
 
+import java.math.BigDecimal;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -18,8 +20,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ttn.ecommerce.infrastructure.security.AuthUtils;
 import com.ttn.ecommerce.modules.order.application.OrderService;
-import com.ttn.ecommerce.modules.order.application.dto.OrderResponse;
-import com.ttn.ecommerce.modules.order.application.dto.PlaceOrderRequest;
+import com.ttn.ecommerce.modules.order.application.VoucherService;
+import com.ttn.ecommerce.modules.order.application.dto.response.OrderResponse;
+import com.ttn.ecommerce.modules.order.application.dto.response.VoucherValidateResponse;
+import com.ttn.ecommerce.modules.order.application.dto.request.PlaceOrderRequest;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
 import jakarta.validation.Valid;
@@ -31,6 +35,7 @@ import lombok.RequiredArgsConstructor;
 public class OrderController {
 
   private final OrderService orderService;
+  private final VoucherService voucherService;
 
   @PostMapping
   public ResponseEntity<ApiResponse<OrderResponse>> placeOrder(
@@ -72,5 +77,15 @@ public class OrderController {
         ApiResponse.ok(
             orderService.cancelOrder(id, userId),
             "Hủy đơn hàng thành công"));
+  }
+
+  // Customer validate voucher trước khi đặt hàng
+  @PostMapping("/validate-voucher")
+  public ResponseEntity<ApiResponse<VoucherValidateResponse>> validateVoucher(
+          @RequestBody Map<String, String> body) {
+    String code     = body.get("code");
+    BigDecimal subtotal = new BigDecimal(body.get("subtotal"));
+    return ResponseEntity.ok(ApiResponse.ok(
+        voucherService.validate(code, subtotal)));
   }
 }

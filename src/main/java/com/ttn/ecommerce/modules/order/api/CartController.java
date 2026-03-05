@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ttn.ecommerce.infrastructure.security.AuthUtils;
 import com.ttn.ecommerce.modules.order.application.OrderService;
-import com.ttn.ecommerce.modules.order.application.dto.AddToCartRequest;
-import com.ttn.ecommerce.modules.order.application.dto.CartResponse;
-import com.ttn.ecommerce.modules.order.application.dto.UpdateCartRequest;
+import com.ttn.ecommerce.modules.order.application.dto.request.AddToCartRequest;
+import com.ttn.ecommerce.modules.order.application.dto.response.CartResponse;
+import com.ttn.ecommerce.modules.order.application.dto.request.UpdateCartRequest;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
 import jakarta.validation.Valid;

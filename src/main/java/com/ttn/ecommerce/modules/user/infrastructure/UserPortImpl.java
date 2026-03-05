@@ -36,7 +36,8 @@ public class UserPortImpl implements UserPort {
     return new AddressSnapshot(
       address.getFullName(),
       address.getPhone(),
-      fullAddress
+      fullAddress,
+      address.getProvince()
     );
   }
 }
