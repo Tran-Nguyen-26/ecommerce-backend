@@ -42,29 +42,26 @@ public class IdempotencyFilter extends OncePerRequestFilter {
     String method = request.getMethod();
 
     // Chỉ xử lý POST request trên protected paths
-    if (!"POST".equals(method)
-            || !isProtectedPath(path)) {
-        chain.doFilter(request, response);
-        return;
+    if (!"POST".equals(method) || !isProtectedPath(path)) {
+      chain.doFilter(request, response);
+      return;
     }
 
-    String idempotencyKey =
-        request.getHeader("Idempotency-Key");
+    String idempotencyKey = request.getHeader("Idempotency-Key");
 
     // Không có key → xử lý bình thường
-    if (idempotencyKey == null
-            || idempotencyKey.isBlank()) {
-        chain.doFilter(request, response);
-        return;
+    if (idempotencyKey == null || idempotencyKey.isBlank()) {
+      chain.doFilter(request, response);
+      return;
     }
 
     // Validate key format (phải là UUID)
     if (!isValidUUID(idempotencyKey)) {
-        response.setStatus(HttpStatus.BAD_REQUEST.value());
-        response.setContentType("application/json");
-        response.getWriter().write(
-            "{\"message\":\"Idempotency-Key phải là UUID\"}");
-        return;
+      response.setStatus(HttpStatus.BAD_REQUEST.value());
+      response.setContentType("application/json");
+      response.getWriter().write(
+          "{\"message\":\"Idempotency-Key phải là UUID\"}");
+      return;
     }
 
     // Kiểm tra đã xử lý chưa
@@ -72,16 +69,16 @@ public class IdempotencyFilter extends OncePerRequestFilter {
         idempotencyService.findExisting(idempotencyKey, path);
 
     if (existing.isPresent()) {
-        // Đã xử lý rồi → trả về cached response
-        IdempotencyRecord record = existing.get();
-        log.info("Returning cached response for key: {}",
-            idempotencyKey);
+      // Đã xử lý rồi → trả về cached response
+      IdempotencyRecord record = existing.get();
+      log.info("Returning cached response for key: {}",
+          idempotencyKey);
 
-        response.setStatus(record.getHttpStatus());
-        response.setContentType("application/json");
-        response.setHeader("Idempotency-Replayed", "true");
-        response.getWriter().write(record.getResponseBody());
-        return;
+      response.setStatus(record.getHttpStatus());
+      response.setContentType("application/json");
+      response.setHeader("Idempotency-Replayed", "true");
+      response.getWriter().write(record.getResponseBody());
+      return;
     }
 
     // Chưa xử lý → wrap response để capture
@@ -94,8 +91,7 @@ public class IdempotencyFilter extends OncePerRequestFilter {
     String body = wrappedResponse.getCapturedBody();
 
     if (status >= 200 && status < 300) {
-        idempotencyService.save(
-            idempotencyKey, path, body, status);
+      idempotencyService.save(idempotencyKey, path, body, status);
     }
 
     // Ghi response thật ra

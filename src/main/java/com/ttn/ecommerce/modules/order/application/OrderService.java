@@ -32,6 +32,7 @@ import com.ttn.ecommerce.shared.event.EventItemInfo;
 import com.ttn.ecommerce.shared.event.EventPublisherPort;
 import com.ttn.ecommerce.shared.event.events.OrderCancelledEvent;
 import com.ttn.ecommerce.shared.event.events.OrderCreatedEvent;
+import com.ttn.ecommerce.shared.event.events.OrderStatusChangedEvent;
 import com.ttn.ecommerce.shared.exception.BusinessException;
 import com.ttn.ecommerce.shared.exception.ErrorCode;
 import com.ttn.ecommerce.shared.shipping.ShippingFeeCalculator;
@@ -243,7 +244,20 @@ public class OrderService {
         i.getSku(), i.getQuantity()))
       .toList();
 
-    eventPublisher.publish(new OrderCancelledEvent(orderId, items, wasConfirmed));
+    eventPublisher.publish(new OrderCancelledEvent(
+      orderId, 
+      items, 
+      wasConfirmed
+    ));
+
+    //notification
+    eventPublisher.publish(new OrderStatusChangedEvent(
+      orderId, 
+      userId, 
+      prevStatus.name(), 
+      Order.OrderStatus.CANCELLED.name(), 
+      "Đơn hàng đã bị hủy"
+    ));
 
     log.info("Order cancelled: {}", orderId);
     return OrderResponse.from(order);
@@ -296,6 +310,14 @@ public class OrderService {
     order.setUpdatedAt(LocalDateTime.now());
     order.getStatusHistories().add(
         buildHistory(order, prev, newStatus, "ADMIN"));
+      
+    eventPublisher.publish(new OrderStatusChangedEvent(
+      orderId, 
+      order.getUserId(), 
+      prev.name(), 
+      newStatus.name(), 
+      note
+    ));
 
     return OrderResponse.from(orderRepository.save(order));
   }
