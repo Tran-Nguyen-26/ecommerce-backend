@@ -12,6 +12,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
@@ -22,9 +23,18 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "products")
 @Getter @Setter
 @NoArgsConstructor
+@Table(
+  name = "products",
+  indexes = {
+    @Index(name = "idx_products_slug", columnList = "slug"),
+    @Index(name = "idx_products_status", columnList = "status"),
+    @Index(name = "idx_products_category_id", columnList = "category_id"),
+    @Index(name = "idx_products_status_deleted_at", columnList = "status, deleted_at"), // composite
+    @Index(name = "idx_products_deleted_at", columnList = "deleted_at")
+  }
+)
 public class Product extends BaseEntity {
 
   @ManyToOne(fetch = FetchType.LAZY)

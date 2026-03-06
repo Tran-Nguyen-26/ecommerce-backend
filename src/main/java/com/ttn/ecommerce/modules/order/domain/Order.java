@@ -1,7 +1,6 @@
 package com.ttn.ecommerce.modules.order.domain;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -14,6 +13,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
@@ -22,7 +22,16 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "orders")
+@Table(
+  name = "orders",
+  indexes = {
+    @Index(name = "idx_orders_user_id", columnList = "user_id"),
+    @Index(name = "idx_orders_status", columnList = "status"),
+    @Index(name = "idx_orders_created_at", columnList = "created_at"),
+    @Index(name = "idx_orders_user_id_status", columnList = "user_id, status"),  // composite
+    @Index(name = "idx_orders_status_created_at", columnList = "status, created_at") // timeout job
+  }
+)
 @Getter @Setter
 @NoArgsConstructor
 public class Order extends BaseEntity {
@@ -76,9 +85,6 @@ public class Order extends BaseEntity {
               fetch = FetchType.LAZY)
   @OrderBy("createdAt ASC")
   private List<OrderStatusHistory> statusHistories = new ArrayList<>();
-
-  @Column(name = "updated_at")
-  private LocalDateTime updatedAt;
 
   public enum OrderStatus {
     PENDING_PAYMENT, CONFIRMED,

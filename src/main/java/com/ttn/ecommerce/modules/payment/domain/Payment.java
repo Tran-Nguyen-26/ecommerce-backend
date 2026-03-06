@@ -17,6 +17,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
@@ -25,7 +26,15 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "payments")
+@Table(
+  name = "payments",
+  indexes = {
+    @Index(name = "idx_payments_order_id",
+            columnList = "order_id",
+            unique = true),
+    @Index(name = "idx_payments_status", columnList = "status")
+  }
+)
 @Getter @Setter
 @NoArgsConstructor
 public class Payment extends BaseEntity {

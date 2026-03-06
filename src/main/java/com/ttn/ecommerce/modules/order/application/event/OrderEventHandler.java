@@ -36,8 +36,7 @@ public class OrderEventHandler {
       Order.OrderStatus.CANCELLED, "Thanh toán thất bại", "SYSTEM");
   }
 
-  private void updateStatus(UUID orderId,
-          Order.OrderStatus newStatus, String note, String by) {
+  private void updateStatus(UUID orderId, Order.OrderStatus newStatus, String note, String by) {
     orderRepository.findById(orderId).ifPresent(order -> {
       Order.OrderStatus prev = order.getStatus();
       order.setStatus(newStatus);

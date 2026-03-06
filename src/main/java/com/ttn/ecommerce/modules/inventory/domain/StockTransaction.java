@@ -7,6 +7,7 @@ import com.ttn.ecommerce.shared.domain.BaseEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Index;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
@@ -15,7 +16,15 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "stock_transactions")
+@Table(
+  name = "stock_transactions",
+  indexes = {
+    @Index(name = "idx_stock_tx_sku",
+            columnList = "sku"),
+    @Index(name = "idx_stock_tx_sku_created_at",
+            columnList = "sku, created_at") // getTransactions()
+  }
+)
 @Getter @Setter
 @NoArgsConstructor
 public class StockTransaction extends BaseEntity {

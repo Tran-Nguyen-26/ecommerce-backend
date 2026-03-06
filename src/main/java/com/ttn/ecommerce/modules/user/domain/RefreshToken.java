@@ -7,13 +7,23 @@ import com.ttn.ecommerce.shared.domain.BaseEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "refresh_tokens")
+@Table(
+  name = "refresh_tokens",
+  indexes = {
+    @Index(name = "idx_refresh_tokens_user_id",
+            columnList = "user_id"),
+    @Index(name = "idx_refresh_tokens_token",
+            columnList = "token",
+            unique = true)
+  }
+)
 @Getter 
 @Setter
 @NoArgsConstructor

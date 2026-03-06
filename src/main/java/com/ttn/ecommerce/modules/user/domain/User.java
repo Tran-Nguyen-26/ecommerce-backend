@@ -10,13 +10,23 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "users")
+@Table(
+  name = "users",
+  indexes = {
+    @Index(name = "idx_users_email",
+            columnList = "email",
+            unique = true),
+    @Index(name = "idx_users_status",
+            columnList = "status")
+  }
+)
 @Getter
 @Setter
 @NoArgsConstructor

@@ -17,6 +17,7 @@ import com.ttn.ecommerce.modules.inventory.infrastructure.StockJpaRepository;
 import com.ttn.ecommerce.modules.inventory.infrastructure.StockTransactionJpaRepository;
 import com.ttn.ecommerce.shared.exception.BusinessException;
 import com.ttn.ecommerce.shared.exception.ErrorCode;
+import com.ttn.ecommerce.shared.retry.RetryOnOptimisticLock;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -85,6 +86,7 @@ public class InventoryService {
   }
 
   // ── Order: Giữ hàng khi đặt đơn ──────────────────────
+  @RetryOnOptimisticLock(maxRetries = 3, delayMs = 100)
   public void reserveStock(String sku, int quantity, UUID orderId) {
     Stock stock = getStockBySku(sku);
 
@@ -137,6 +139,7 @@ public class InventoryService {
 
 
   // ── Order: Trừ hàng khi thanh toán thành công ─────────
+  @RetryOnOptimisticLock(maxRetries = 3, delayMs = 100)
   public void commitStock(String sku, int quantity, UUID orderId) {
     Stock stock = getStockBySku(sku);
     stock.setQuantity(stock.getQuantity() - quantity);

@@ -12,6 +12,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -20,7 +21,14 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "product_variants")
+@Table(
+  name = "product_variants",
+  indexes = {
+    @Index(name = "idx_variants_sku", columnList = "sku"),
+    @Index(name = "idx_variants_product_id", columnList = "product_id"),
+    @Index(name = "idx_variants_status", columnList = "status")
+  }
+)
 @Getter @Setter
 @NoArgsConstructor
 public class ProductVariant extends BaseEntity {
