@@ -33,12 +33,12 @@ public class AdminCategoryController {
   private final CatalogService catalogService;
 
   @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-public ResponseEntity<ApiResponse<CategoryResponse>> create(
-        @RequestParam String name,
-        @RequestParam String slug,
-        @RequestParam(required = false) UUID parentId,
-        @RequestParam(defaultValue = "0") int sortOrder,
-        @RequestPart(required = false) MultipartFile image) {
+  public ResponseEntity<ApiResponse<CategoryResponse>> create(
+          @RequestParam String name,
+          @RequestParam String slug,
+          @RequestParam(required = false) UUID parentId,
+          @RequestParam(defaultValue = "0") int sortOrder,
+          @RequestPart(required = false) MultipartFile image) {
 
     CategoryRequest request = new CategoryRequest();
     request.setName(name);
@@ -49,7 +49,8 @@ public ResponseEntity<ApiResponse<CategoryResponse>> create(
     return ResponseEntity.status(HttpStatus.CREATED)
       .body(ApiResponse.ok(
         catalogService.createCategory(request, image),"Tạo danh mục thành công"));
-}
+  }
+  
   @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   public ResponseEntity<ApiResponse<CategoryResponse>> update(
           @PathVariable UUID id,

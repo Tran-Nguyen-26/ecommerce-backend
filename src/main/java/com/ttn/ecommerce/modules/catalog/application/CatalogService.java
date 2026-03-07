@@ -1,6 +1,5 @@
 package com.ttn.ecommerce.modules.catalog.application;
 
-import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;

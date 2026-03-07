@@ -22,11 +22,20 @@ public interface ReviewJpaRepository extends JpaRepository<Review, UUID> {
 
   boolean existsByOrderIdAndUserId(UUID orderId, UUID userId);
 
-  // Tính avg rating
+  // Tính avg rating cho 1 product
   @Query("SELECT AVG(r.rating) FROM Review r " +
           "WHERE r.productId = :productId " +
           "AND r.status = 'VISIBLE'")
   Optional<Double> findAvgRatingByProductId(@Param("productId") UUID productId);
+
+  // Lấy avg rating cho nhiều product cùng lúc
+  @Query("SELECT r.productId, AVG(r.rating) " +
+        "FROM Review r " +
+        "WHERE r.productId IN :productIds " +
+        "AND r.status = 'VISIBLE' " +
+        "GROUP BY r.productId")
+  List<Object[]> findAvgRatingByProductIds(
+      @Param("productIds") List<UUID> productIds);
 
   // Đếm số review theo rating
   @Query("SELECT r.rating, COUNT(r) FROM Review r " +

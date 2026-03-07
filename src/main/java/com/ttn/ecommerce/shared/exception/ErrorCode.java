@@ -60,7 +60,11 @@ public enum ErrorCode {
   REVIEW_NOT_FOUND             ("REV_001", "Review không tồn tại",              HttpStatus.NOT_FOUND),
   REVIEW_ALREADY_EXISTS        ("REV_002", "Bạn đã review sản phẩm này rồi",    HttpStatus.CONFLICT),
   REVIEW_ORDER_NOT_DELIVERED   ("REV_003", "Chỉ review được sau khi nhận hàng", HttpStatus.BAD_REQUEST),
-  REVIEW_PRODUCT_NOT_IN_ORDER  ("REV_004", "Sản phẩm không có trong đơn hàng", HttpStatus.NOT_FOUND);
+  REVIEW_PRODUCT_NOT_IN_ORDER  ("REV_004", "Sản phẩm không có trong đơn hàng", HttpStatus.NOT_FOUND),
+
+  // ── Wishlist ────────────────────────────────────
+  WISHLIST_ALREADY_EXISTS("WSH_001", "Sản phẩm đã có trong yêu thích", HttpStatus.CONFLICT),
+  WISHLIST_NOT_FOUND("WSH_002", "Sản phẩm không có trong yêu thích", HttpStatus.NOT_FOUND);
 
   private final String code;
   private final String message;

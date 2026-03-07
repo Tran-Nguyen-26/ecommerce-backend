@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import com.ttn.ecommerce.modules.catalog.domain.ProductVariant;
+import com.ttn.ecommerce.modules.catalog.domain.ProductVariant.VariantStatus;
 
 @Repository
 public interface ProductVariantJpaRepository extends JpaRepository<ProductVariant, UUID> {
@@ -15,4 +16,5 @@ public interface ProductVariantJpaRepository extends JpaRepository<ProductVarian
   List<ProductVariant> findAllByProductId(UUID productId);
   Optional<ProductVariant> findBySku(String sku);
   boolean existsBySku(String sku);
+  Optional<ProductVariant> findAllByProductIdAndStatus(UUID productId, VariantStatus active);
 }
