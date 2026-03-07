@@ -18,6 +18,7 @@ import com.ttn.ecommerce.modules.payment.infrastructure.PaymentEventJpaRepositor
 import com.ttn.ecommerce.modules.payment.infrastructure.PaymentJpaRepository;
 import com.ttn.ecommerce.modules.payment.infrastructure.vnpay.VNPayService;
 import com.ttn.ecommerce.shared.event.EventItemInfo;
+import com.ttn.ecommerce.shared.event.EventPublisherPort;
 import com.ttn.ecommerce.shared.event.events.PaymentCompletedEvent;
 import com.ttn.ecommerce.shared.event.events.PaymentFailedEvent;
 import com.ttn.ecommerce.shared.exception.BusinessException;
@@ -35,7 +36,7 @@ public class PaymentService {
   private final PaymentJpaRepository      paymentRepository;
   private final PaymentEventJpaRepository paymentEventRepository;
   private final VNPayService              vnPayService;
-  private final ApplicationEventPublisher eventPublisher;
+  private final EventPublisherPort eventPublisher;
   private final OrderPort                 orderPort;
 
   // ── Khởi tạo thanh toán ───────────────────────────────
@@ -169,7 +170,7 @@ public class PaymentService {
   // Publish với đầy đủ paymentId + orderId + items
   private void publishCompleted(Payment payment,
                                   List<EventItemInfo> items) {
-    eventPublisher.publishEvent(new PaymentCompletedEvent(
+    eventPublisher.publish(new PaymentCompletedEvent(
       payment.getId(),     
       payment.getOrderId(),
       items
@@ -178,7 +179,7 @@ public class PaymentService {
 
   private void publishFailed(Payment payment,
                               List<EventItemInfo> items) {
-    eventPublisher.publishEvent(new PaymentFailedEvent(
+    eventPublisher.publish(new PaymentFailedEvent(
       payment.getId(),     
       payment.getOrderId(),
       items

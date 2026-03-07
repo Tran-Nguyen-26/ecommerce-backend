@@ -1,5 +1,6 @@
 package com.ttn.ecommerce.modules.user.infrastructure;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -17,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UserPortImpl implements UserPort {
 
+  private final UserJpaRepository userJpaRepository;
   private final UserAddressJpaRepository addressRepository;
 
   @Override
@@ -39,5 +41,15 @@ public class UserPortImpl implements UserPort {
       fullAddress,
       address.getProvince()
     );
+  }
+
+  @Override
+  public long countNewUsers(LocalDateTime from, LocalDateTime to) {
+    return userJpaRepository.countByCreatedAtBetween(from, to);
+  }
+
+  @Override
+  public long countTotalUsers() {
+    return userJpaRepository.count();
   }
 }

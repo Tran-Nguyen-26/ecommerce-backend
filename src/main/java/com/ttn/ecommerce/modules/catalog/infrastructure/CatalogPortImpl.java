@@ -22,6 +22,7 @@ public class CatalogPortImpl implements CatalogPort {
 
     return new VariantSnapshot(
       variant.getSku(),
+      variant.getProduct().getId(),
       variant.getProduct().getName(),
       variant.getName(),
       variant.getImageUrl(),

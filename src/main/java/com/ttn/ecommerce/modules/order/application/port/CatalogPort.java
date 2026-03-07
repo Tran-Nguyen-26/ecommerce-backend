@@ -1,6 +1,7 @@
 package com.ttn.ecommerce.modules.order.application.port;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 public interface CatalogPort {
 
@@ -13,6 +14,7 @@ public interface CatalogPort {
   // Field mà order cần 
   record VariantSnapshot(
     String sku,
+    UUID productId,
     String productName,
     String variantName,
     String imageUrl,

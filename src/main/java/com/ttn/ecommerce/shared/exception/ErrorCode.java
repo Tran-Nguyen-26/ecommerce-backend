@@ -54,7 +54,13 @@ public enum ErrorCode {
   VOUCHER_NOT_FOUND    ("VOU_001", "Voucher không tồn tại",          HttpStatus.NOT_FOUND),
   VOUCHER_EXPIRED      ("VOU_002", "Voucher đã hết hạn hoặc hết lượt",HttpStatus.BAD_REQUEST),
   VOUCHER_MIN_ORDER    ("VOU_003", "Không đủ điều kiện dùng voucher", HttpStatus.BAD_REQUEST),
-  VOUCHER_ALREADY_EXISTS("VOU_004","Mã voucher đã tồn tại",          HttpStatus.CONFLICT);
+  VOUCHER_ALREADY_EXISTS("VOU_004","Mã voucher đã tồn tại",          HttpStatus.CONFLICT),
+
+  // ── Review ────────────────────────────────────
+  REVIEW_NOT_FOUND             ("REV_001", "Review không tồn tại",              HttpStatus.NOT_FOUND),
+  REVIEW_ALREADY_EXISTS        ("REV_002", "Bạn đã review sản phẩm này rồi",    HttpStatus.CONFLICT),
+  REVIEW_ORDER_NOT_DELIVERED   ("REV_003", "Chỉ review được sau khi nhận hàng", HttpStatus.BAD_REQUEST),
+  REVIEW_PRODUCT_NOT_IN_ORDER  ("REV_004", "Sản phẩm không có trong đơn hàng", HttpStatus.NOT_FOUND);
 
   private final String code;
   private final String message;

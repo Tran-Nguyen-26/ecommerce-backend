@@ -18,7 +18,6 @@ import com.ttn.ecommerce.modules.user.application.dto.request.ChangePasswordRequ
 import com.ttn.ecommerce.modules.user.application.dto.request.LoginRequest;
 import com.ttn.ecommerce.modules.user.application.dto.request.RegisterRequest;
 import com.ttn.ecommerce.modules.user.application.dto.request.UpdateProfileRequest;
-import com.ttn.ecommerce.modules.user.application.dto.response.UserResponse;
 import com.ttn.ecommerce.modules.user.domain.RefreshToken;
 import com.ttn.ecommerce.modules.user.domain.User;
 import com.ttn.ecommerce.modules.user.infrastructure.RefreshTokenJpaRepository;

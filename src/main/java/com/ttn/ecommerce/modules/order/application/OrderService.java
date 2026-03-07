@@ -156,6 +156,7 @@ public class OrderService {
 
       OrderItem orderItem = new OrderItem();
       orderItem.setSku(variant.sku());
+      orderItem.setProductId(variant.productId());
       orderItem.setProductName(variant.productName());
       orderItem.setVariantName(variant.variantName());
       orderItem.setImageUrl(variant.imageUrl());

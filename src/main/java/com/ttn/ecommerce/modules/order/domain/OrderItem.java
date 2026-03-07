@@ -1,6 +1,7 @@
 package com.ttn.ecommerce.modules.order.domain;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 import com.ttn.ecommerce.shared.domain.BaseEntity;
 
@@ -33,6 +34,9 @@ public class OrderItem extends BaseEntity {
 
   @Column(nullable = false)
   private String sku;
+
+  @Column(name = "product_id")   // ← thêm field này
+  private UUID productId;
 
   // ── Snapshot — không FK sang catalog ──────────────────
   @Column(name = "product_name", nullable = false)
