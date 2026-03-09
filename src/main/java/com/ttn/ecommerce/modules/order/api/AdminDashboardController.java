@@ -18,23 +18,28 @@ import com.ttn.ecommerce.modules.order.application.dto.response.DashboardRevenue
 import com.ttn.ecommerce.modules.order.application.dto.response.TopProductResponse;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/admin/dashboard")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "Admin Dashboard")
 public class AdminDashboardController {
 
   private final DashboardService dashboardService;
 
   // Tổng quan
+  @Operation(summary = "Tổng quan sản phẩm")
   @GetMapping("/overview")
   public ResponseEntity<ApiResponse<DashboardOverviewResponse>> getOverview() {
     return ResponseEntity.ok(ApiResponse.ok(dashboardService.getOverview()));
   }
 
   // Doanh thu theo khoảng thời gian
+  @Operation(summary = "Doanh thu theo khoảng thời gian")
   @GetMapping("/revenue")
   public ResponseEntity<ApiResponse<DashboardRevenueResponse>> getRevenue(
             @RequestParam @DateTimeFormat(
@@ -47,6 +52,7 @@ public class AdminDashboardController {
   }
 
   // Top sản phẩm bán chạy
+  @Operation(summary = "Top sản phẩm bán chạy")
   @GetMapping("/top-products")
   public ResponseEntity<ApiResponse<List<TopProductResponse>>> getTopProducts(
               @RequestParam(defaultValue = "10") int limit,
@@ -61,6 +67,7 @@ public class AdminDashboardController {
   }
 
   // Phân bố đơn theo status
+  @Operation(summary = "Phân bố đơn theo trạng thái")
   @GetMapping("/orders/summary")
   public ResponseEntity<ApiResponse<Map<String, Long>>> getOrderSummary() {
     return ResponseEntity.ok(ApiResponse.ok(

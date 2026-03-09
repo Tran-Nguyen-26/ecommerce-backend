@@ -15,6 +15,8 @@ import com.ttn.ecommerce.modules.inventory.domain.Stock;
 import com.ttn.ecommerce.modules.inventory.domain.StockTransaction;
 import com.ttn.ecommerce.modules.inventory.infrastructure.StockJpaRepository;
 import com.ttn.ecommerce.modules.inventory.infrastructure.StockTransactionJpaRepository;
+import com.ttn.ecommerce.shared.cache.CacheKeyGenerator;
+import com.ttn.ecommerce.shared.cache.CachePort;
 import com.ttn.ecommerce.shared.exception.BusinessException;
 import com.ttn.ecommerce.shared.exception.ErrorCode;
 import com.ttn.ecommerce.shared.retry.RetryOnOptimisticLock;
@@ -30,6 +32,7 @@ public class InventoryService {
 
   private final StockJpaRepository            stockRepository;
   private final StockTransactionJpaRepository txRepository;
+  private final CachePort                     cachePort;
 
   // ── Admin: Tạo stock cho SKU mới ─────────────────────
   public StockResponse createStock(String sku) {
@@ -61,6 +64,8 @@ public class InventoryService {
     stockRepository.save(stock);
 
     logTransaction(sku, request.delta(),request.type(), null, request.note());
+
+    cachePort.evict(CacheKeyGenerator.stock(sku));
 
     return StockResponse.from(stock);
   }
@@ -100,6 +105,8 @@ public class InventoryService {
 
     logTransaction(sku, quantity,
       StockTransaction.TransactionType.RESERVE, orderId, null);
+    
+    cachePort.evict(CacheKeyGenerator.stock(sku));
   }
 
   // ── Order: Hoàn hàng khi đơn thất bại/hủy ────────────
@@ -112,6 +119,8 @@ public class InventoryService {
 
     logTransaction(sku, -quantity,
       StockTransaction.TransactionType.RELEASE, orderId, null);
+
+    cachePort.evict(CacheKeyGenerator.stock(sku));
   }
 
     /**
@@ -135,6 +144,8 @@ public class InventoryService {
 
     logTransaction(sku, quantity,
       StockTransaction.TransactionType.RESTORE, orderId, null);
+    
+    cachePort.evict(CacheKeyGenerator.stock(sku));
   }
 
 
@@ -150,6 +161,8 @@ public class InventoryService {
 
     logTransaction(sku, -quantity,
       StockTransaction.TransactionType.COMMIT, orderId, null);
+    
+    cachePort.evict(CacheKeyGenerator.stock(sku));
   }
 
   // ── Admin: Xem tồn kho ────────────────────────────────

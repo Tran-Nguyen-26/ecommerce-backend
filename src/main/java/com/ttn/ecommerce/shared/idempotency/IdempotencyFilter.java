@@ -10,8 +10,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,7 +23,6 @@ import lombok.extern.slf4j.Slf4j;
 public class IdempotencyFilter extends OncePerRequestFilter {
 
   private final IdempotencyService idempotencyService;
-  private final ObjectMapper       objectMapper;
 
   // Chỉ áp dụng cho POST endpoints này
   private static final Set<String> PROTECTED_PATHS = Set.of(

@@ -21,16 +21,20 @@ import com.ttn.ecommerce.modules.order.application.dto.response.OrderResponse;
 import com.ttn.ecommerce.modules.order.domain.Order;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/admin/orders")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "Orders", description = "Quản lý đơn hàng")
 public class AdminOrderController {
 
   private final OrderService orderService;
 
+  @Operation(summary = "Danh sách tất cả đơn hàng theo trang thái")
   @GetMapping
   public ResponseEntity<ApiResponse<Page<OrderResponse>>> getAll(
           @RequestParam(required = false) Order.OrderStatus status,
@@ -41,12 +45,14 @@ public class AdminOrderController {
       ApiResponse.ok(orderService.getAllOrders(status, pageable)));
   }
 
+  @Operation(summary = "Chi tiết đơn hàng")
   @GetMapping("/{id}")
   public ResponseEntity<ApiResponse<OrderResponse>> getOrder(@PathVariable UUID id) {
     return ResponseEntity.ok(
       ApiResponse.ok(orderService.getAdminOrderById(id)));
   }
 
+  @Operation(summary = "Cập nhật đơn hàng")
   @PutMapping("/{id}/status")
   public ResponseEntity<ApiResponse<OrderResponse>> updateStatus(
           @PathVariable UUID id,

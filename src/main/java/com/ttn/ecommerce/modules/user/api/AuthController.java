@@ -16,16 +16,20 @@ import com.ttn.ecommerce.modules.user.application.dto.request.LoginRequest;
 import com.ttn.ecommerce.modules.user.application.dto.request.RegisterRequest;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
+@Tag(name = "Auth", description = "Đăng ký, đăng nhập, đăng xuất, refresh token")
 public class AuthController {
 
   private final UserService userService;
 
+  @Operation(summary = "Đăng ký tài khoản")
   @PostMapping("/register")
   public ResponseEntity<ApiResponse<UserDetailResponse>> register(
           @Valid @RequestBody RegisterRequest request) {
@@ -33,12 +37,14 @@ public class AuthController {
       .body(ApiResponse.ok(userService.register(request), "Đăng ký thành công"));
   }
 
+  @Operation(summary = "Đăng nhập")
   @PostMapping("/login")
   public ResponseEntity<ApiResponse<AuthResponse>> login(
           @Valid @RequestBody LoginRequest request) {
     return ResponseEntity.ok(ApiResponse.ok(userService.login(request)));
   }
 
+  @Operation(summary = "Refresh token")
   @PostMapping("/refresh-token")
   public ResponseEntity<ApiResponse<AuthResponse>> refresh(
           @RequestBody Map<String, String> body) {
@@ -47,6 +53,7 @@ public class AuthController {
       ApiResponse.ok(userService.refreshToken(refreshToken)));
   }
 
+  @Operation(summary = "Đăng xuất")
   @PostMapping("/logout")
   public ResponseEntity<ApiResponse<Void>> logout(
           @RequestBody Map<String, String> body) {

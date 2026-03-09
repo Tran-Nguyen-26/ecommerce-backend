@@ -20,6 +20,8 @@ import com.ttn.ecommerce.modules.catalog.application.dto.request.VariantRequest;
 import com.ttn.ecommerce.modules.catalog.application.dto.response.VariantResponse;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -27,10 +29,12 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/v1/admin/products")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "Admin Product", description = "Quản lí sản phẩm")
 public class AdminProductController {
 
   private final ProductService productService;
 
+  @Operation(summary = "Tạo sản phẩm mới")
   @PostMapping
   public ResponseEntity<ApiResponse<ProductResponse>> create(
           @Valid @RequestBody ProductRequest request) {
@@ -38,6 +42,7 @@ public class AdminProductController {
       .body(ApiResponse.ok(productService.createProduct(request),"Tạo sản phẩm thành công"));
   }
 
+  @Operation(summary = "Cập nhật sản phẩm")
   @PutMapping("/{id}")
   public ResponseEntity<ApiResponse<ProductResponse>> update(
           @PathVariable UUID id,
@@ -46,6 +51,7 @@ public class AdminProductController {
       ApiResponse.ok(productService.updateProduct(id, request)));
   }
 
+  @Operation(summary = "Thêm dòng sản phẩm")
   @PostMapping("/{id}/variants")
   public ResponseEntity<ApiResponse<VariantResponse>> addVariant(
           @PathVariable UUID id,
@@ -54,6 +60,7 @@ public class AdminProductController {
       .body(ApiResponse.ok(productService.addVariant(id, request)));
   }
 
+  @Operation(summary = "Xóa sản phẩm")
   @DeleteMapping("/{id}")
   public ResponseEntity<ApiResponse<Void>> delete(@PathVariable UUID id) {
     productService.deleteProduct(id);

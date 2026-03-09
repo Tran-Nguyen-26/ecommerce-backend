@@ -7,6 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.ttn.ecommerce.modules.catalog.infrastructure.CategoryJpaRepository;
+import com.ttn.ecommerce.shared.cache.CacheKeyGenerator;
+import com.ttn.ecommerce.shared.cache.CachePort;
 import com.ttn.ecommerce.shared.exception.BusinessException;
 import com.ttn.ecommerce.shared.exception.ErrorCode;
 import com.ttn.ecommerce.shared.storage.CloudinaryService;
@@ -23,6 +25,7 @@ public class CatalogService {
 
   private final CategoryJpaRepository     categoryRepository;
   private final CloudinaryService cloudinaryService;
+  private final CachePort cachePort;
 
   // ── Categories ────────────────────────────────────────
 
@@ -50,6 +53,9 @@ public class CatalogService {
       category.setParent(parent);
     }
 
+    // xóa cache
+    cachePort.evict(CacheKeyGenerator.categories());
+
     return CategoryResponse.from(categoryRepository.save(category));
   }
 
@@ -59,6 +65,9 @@ public class CatalogService {
         ErrorCode.CATEGORY_NOT_FOUND));
     category.setStatus(Category.CategoryStatus.INACTIVE);
     categoryRepository.save(category);
+
+    // xóa cache
+    cachePort.evict(CacheKeyGenerator.categories());
   }
 
   public CategoryResponse updateCategory(UUID id, CategoryRequest request, MultipartFile image) {
@@ -89,6 +98,9 @@ public class CatalogService {
     } else {
       category.setParent(null);
     }
+
+    // xóa cached
+    cachePort.evict(CacheKeyGenerator.categories());
 
     return CategoryResponse.from(categoryRepository.save(category));
   }

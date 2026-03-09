@@ -21,6 +21,8 @@ import com.ttn.ecommerce.modules.catalog.application.dto.request.CategoryRequest
 import com.ttn.ecommerce.modules.catalog.application.dto.response.CategoryResponse;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -28,10 +30,12 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/v1/admin/categories")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "Admin Dashboard", description = "Quản lí danh mục")
 public class AdminCategoryController {
 
   private final CatalogService catalogService;
 
+  @Operation(summary = "Tạo danh mục mới")
   @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   public ResponseEntity<ApiResponse<CategoryResponse>> create(
           @RequestParam String name,
@@ -51,6 +55,7 @@ public class AdminCategoryController {
         catalogService.createCategory(request, image),"Tạo danh mục thành công"));
   }
   
+  @Operation(summary = "Cập nhật danh mục")
   @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   public ResponseEntity<ApiResponse<CategoryResponse>> update(
           @PathVariable UUID id,
@@ -62,6 +67,7 @@ public class AdminCategoryController {
         "Cập nhật danh mục thành công"));
   }
 
+  @Operation(summary = "Xóa danh mục")
   @DeleteMapping("/{id}")
   public ResponseEntity<ApiResponse<Void>> delete(
           @PathVariable UUID id) {

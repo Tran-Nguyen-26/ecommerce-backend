@@ -26,17 +26,23 @@ import com.ttn.ecommerce.modules.order.application.dto.response.VoucherValidateR
 import com.ttn.ecommerce.modules.order.application.dto.request.PlaceOrderRequest;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/orders")
 @RequiredArgsConstructor
+@Tag(name = "Orders", description = "Đặt hàng, xem đơn hàng")
+@SecurityRequirement(name = "Bearer Authentication")
 public class OrderController {
 
   private final OrderService orderService;
   private final VoucherService voucherService;
 
+  @Operation(summary = "Tạo đơn hàng mới")
   @PostMapping
   public ResponseEntity<ApiResponse<OrderResponse>> placeOrder(
           Authentication auth,
@@ -44,10 +50,11 @@ public class OrderController {
     UUID userId = AuthUtils.getCurrentUserId(auth);
     return ResponseEntity.status(HttpStatus.CREATED)
             .body(ApiResponse.ok(
-                orderService.placeOrder(userId, request),
-                "Đặt hàng thành công"));
+              orderService.placeOrder(userId, request),
+              "Đặt hàng thành công"));
   }
 
+  @Operation(summary = "Xem danh sách đơn hàng của tôi")
   @GetMapping
   public ResponseEntity<ApiResponse<Page<OrderResponse>>> getMyOrders(
           Authentication auth,
@@ -59,6 +66,7 @@ public class OrderController {
       ApiResponse.ok(orderService.getMyOrders(userId, pageable)));
   }
 
+  @Operation(summary = "Chi tiết đơn hàng")
   @GetMapping("/{id}")
   public ResponseEntity<ApiResponse<OrderResponse>> getOrder(
           Authentication auth,
@@ -68,6 +76,7 @@ public class OrderController {
       ApiResponse.ok(orderService.getOrderById(id, userId)));
   }
 
+  @Operation(summary = "Hủy đơn hàng")
   @PostMapping("/{id}/cancel")
   public ResponseEntity<ApiResponse<OrderResponse>> cancel(
           Authentication auth,
@@ -80,6 +89,7 @@ public class OrderController {
   }
 
   // Customer validate voucher trước khi đặt hàng
+  @Operation(summary = "Kiếm tra voucher trước khi đăt hàng")
   @PostMapping("/validate-voucher")
   public ResponseEntity<ApiResponse<VoucherValidateResponse>> validateVoucher(
           @RequestBody Map<String, String> body) {

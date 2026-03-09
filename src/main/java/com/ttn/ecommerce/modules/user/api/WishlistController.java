@@ -18,15 +18,19 @@ import com.ttn.ecommerce.modules.user.application.WishlistService;
 import com.ttn.ecommerce.modules.user.application.dto.response.WishlistItemResponse;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/wishlist")
 @RequiredArgsConstructor
+@Tag(name = "Wishlist", description = "Danh mục sản phẩm yêu thích")
 public class WishlistController {
 
   private final WishlistService wishlistService;
 
+  @Operation(summary = "Danh sách sản phẩm yêu thích")
   @GetMapping
   public ResponseEntity<ApiResponse<List<WishlistItemResponse>>> getWishlist(Authentication auth) {
     UUID userId = AuthUtils.getCurrentUserId(auth);
@@ -34,8 +38,9 @@ public class WishlistController {
         wishlistService.getWishlist(userId)));
   }
 
+  @Operation(summary = "Thêm, xóa sản phẩm yêu thích")
   @PostMapping("/{productId}")
-  public ResponseEntity<ApiResponse<Map<String, Object>>>
+  public ResponseEntity<ApiResponse<Map<String,Object>>>
           toggle(Authentication auth,
                   @PathVariable UUID productId) {
     UUID userId = AuthUtils.getCurrentUserId(auth);
@@ -43,8 +48,9 @@ public class WishlistController {
       wishlistService.toggleWishlist(userId, productId)));
   }
 
+  @Operation(summary = "Kiểm tra sản phẩm có trong danh sách yêu thích")
   @GetMapping("/{productId}/check")
-  public ResponseEntity<ApiResponse<Map<String, Boolean>>>
+  public ResponseEntity<ApiResponse<Map<String,Boolean>>>
           check(Authentication auth,
                 @PathVariable UUID productId) {
     UUID userId = AuthUtils.getCurrentUserId(auth);
@@ -52,6 +58,7 @@ public class WishlistController {
         wishlistService.checkWishlist(userId, productId)));
   }
 
+  @Operation(summary = "Xóa sản phẩm khỏi danh sách yêu thích")
   @DeleteMapping("/{productId}")
   public ResponseEntity<ApiResponse<Void>>
           remove(Authentication auth,

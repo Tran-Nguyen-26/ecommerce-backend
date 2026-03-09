@@ -16,16 +16,20 @@ import com.ttn.ecommerce.modules.review.application.dto.response.ReviewResponse;
 import com.ttn.ecommerce.modules.review.domain.Review;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/admin/reviews")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "Reviews - ADMIN")
 public class AdminReviewController {
 
   private final ReviewService reviewService;
 
+  @Operation(summary = "admin chỉnh sửa review")
   @PutMapping("/{id}/status")
   public ResponseEntity<ApiResponse<ReviewResponse>> updateStatus(
           @PathVariable UUID id,

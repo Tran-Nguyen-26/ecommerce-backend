@@ -22,6 +22,8 @@ import com.ttn.ecommerce.modules.user.application.dto.request.AdminUpdateUserSta
 import com.ttn.ecommerce.modules.user.application.dto.response.UserDetailResponse;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -29,10 +31,12 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/v1/admin/users")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "Admin - Users", description = "Quản lí user")
 public class AdminUserController {
 
   private final UserService userService;
 
+  @Operation(summary = "Danh sách users")
   @GetMapping
   public ResponseEntity<ApiResponse<Page<UserDetailResponse>>> getAll(
           @RequestParam(required = false) String search,
@@ -51,12 +55,14 @@ public class AdminUserController {
       ApiResponse.ok(userService.getAllUsers(search, pageable)));
   }
 
+  @Operation(summary = "Thông tin user")
   @GetMapping("/{id}")
   public ResponseEntity<ApiResponse<UserDetailResponse>> getUser(
           @PathVariable UUID id) {
     return ResponseEntity.ok(ApiResponse.ok(userService.getMe(id)));
   }
 
+  @Operation(summary = "Chỉnh sửa trạng thái user")
   @PutMapping("/{id}/status")
   public ResponseEntity<ApiResponse<UserDetailResponse>> updateStatus(
           @PathVariable UUID id,

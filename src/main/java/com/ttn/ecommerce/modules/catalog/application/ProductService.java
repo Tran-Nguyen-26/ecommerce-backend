@@ -17,6 +17,8 @@ import com.ttn.ecommerce.modules.catalog.infrastructure.CategoryJpaRepository;
 import com.ttn.ecommerce.modules.catalog.infrastructure.ProductImageJpaRepository;
 import com.ttn.ecommerce.modules.catalog.infrastructure.ProductJpaRepository;
 import com.ttn.ecommerce.modules.catalog.infrastructure.ProductVariantJpaRepository;
+import com.ttn.ecommerce.shared.cache.CacheKeyGenerator;
+import com.ttn.ecommerce.shared.cache.CachePort;
 import com.ttn.ecommerce.shared.exception.BusinessException;
 import com.ttn.ecommerce.shared.exception.ErrorCode;
 import com.ttn.ecommerce.shared.storage.CloudinaryService;
@@ -33,6 +35,7 @@ public class ProductService {
     private final ProductImageJpaRepository   imageRepository;
     private final CategoryJpaRepository       categoryRepository;
     private final CloudinaryService           cloudinaryService;
+    private final CachePort                   cachePort;
 
   // ── Products — Admin ──────────────────────────────────
 
@@ -53,6 +56,10 @@ public class ProductService {
     if (request.status() != null) {
       product.setStatus(Product.ProductStatus.valueOf(request.status()));
     }
+
+    // xóa cache product + recommended
+    cachePort.evictByPattern("catalog:products:*");
+    cachePort.evict(CacheKeyGenerator.recommended());
 
     return ProductResponse.from(productRepository.save(product));
   }
@@ -79,7 +86,15 @@ public class ProductService {
       product.setStatus(Product.ProductStatus.valueOf(request.status()));
     }
 
-    return ProductResponse.from(productRepository.save(product));
+    Product saved = productRepository.save(product);
+
+    // xóa cache product + related + recommended
+    cachePort.evict(CacheKeyGenerator.product(saved.getSlug()));
+    cachePort.evict(CacheKeyGenerator.related(saved.getSlug()));
+    cachePort.evictByPattern("catalog:products:*");
+    cachePort.evict(CacheKeyGenerator.recommended());
+
+    return ProductResponse.from(saved);
   }
 
   public VariantResponse addVariant(UUID productId, VariantRequest request) {
@@ -119,5 +134,11 @@ public class ProductService {
 
     product.setDeletedAt(LocalDateTime.now());
     productRepository.save(product);  // soft delete
+
+    //xóa cache
+    cachePort.evict(CacheKeyGenerator.product(product.getSlug()));
+    cachePort.evict(CacheKeyGenerator.related(product.getSlug()));
+    cachePort.evictByPattern("catalog:products:*");
+    cachePort.evict(CacheKeyGenerator.recommended());
   }
 }

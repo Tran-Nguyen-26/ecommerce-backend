@@ -1,6 +1,5 @@
 package com.ttn.ecommerce.modules.inventory.application.event;
 
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import com.ttn.ecommerce.modules.inventory.application.InventoryService;
@@ -20,7 +19,6 @@ public class InventoryEventHandler {
   private final InventoryService inventoryService;
 
   // Order tạo thành công → reserve stock
-  @EventListener
   public void onOrderCreated(OrderCreatedEvent event) {
     log.info("Reserve stock for order: {}", event.getOrderId());
     event.getItems().forEach(item ->
@@ -29,7 +27,6 @@ public class InventoryEventHandler {
   }
 
   // Thanh toán thành công → commit stock (trừ hàng thật)
-  @EventListener
   public void onPaymentCompleted(PaymentCompletedEvent event) {
     log.info("Commit stock for order: {}", event.getOrderId());
     event.getItems().forEach(item ->
@@ -38,7 +35,6 @@ public class InventoryEventHandler {
   }
 
   // Thanh toán thất bại → release reserved stock
-  @EventListener
   public void onPaymentFailed(PaymentFailedEvent event) {
     log.info("Release stock for order: {}", event.getOrderId());
     event.getItems().forEach(item ->
@@ -47,7 +43,6 @@ public class InventoryEventHandler {
   }
 
   // Đơn bị hủy
-  @EventListener
   public void onOrderCancelled(OrderCancelledEvent event) {
     log.info("Handle cancel for order: {}", event.getOrderId());
     event.getItems().forEach(item -> {

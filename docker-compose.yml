@@ -22,7 +22,10 @@ services:
     image: redis:7-alpine
     container_name: ecommerce-redis
     ports:
-      - "6379:6379"
+      - "6380:6379"
+    volumes:
+      - redis_data:/data               
+    command: redis-server --appendonly yes
  
   # Fake SMTP để test email ở local
   mailhog:
@@ -34,4 +37,4 @@ services:
  
 volumes:
   postgres_data:
-
+  redis_data:

@@ -21,16 +21,20 @@ import com.ttn.ecommerce.modules.user.application.dto.response.AddressResponse;
 import com.ttn.ecommerce.modules.user.domain.User;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/users/me/addresses")
 @RequiredArgsConstructor
+@Tag(name = "Address", description = "Quản lí địa chỉ")
 public class AddressController {
 
   private final AddressService addressService;
 
+  @Operation(summary = "Lấy danh sách tất cả địa chỉ")
   @GetMapping
   public ResponseEntity<ApiResponse<List<AddressResponse>>> getAll(
           Authentication auth) {
@@ -39,6 +43,7 @@ public class AddressController {
       ApiResponse.ok(addressService.getAddresses(user.getId())));
   }
 
+  @Operation(summary = "Thêm địa chỉ mới")
   @PostMapping
   public ResponseEntity<ApiResponse<AddressResponse>> create(
           Authentication auth,
@@ -50,6 +55,7 @@ public class AddressController {
           "Thêm địa chỉ thành công"));
   }
 
+  @Operation(summary = "Cập nhật địa chỉ")
   @PutMapping("/{id}")
   public ResponseEntity<ApiResponse<AddressResponse>> update(
           Authentication auth,
@@ -61,6 +67,7 @@ public class AddressController {
         addressService.updateAddress(user.getId(), id, request)));
   }
 
+  @Operation(summary = "Xóa địa chỉ")
   @DeleteMapping("/{id}")
   public ResponseEntity<ApiResponse<Void>> delete(
           Authentication auth,
@@ -71,6 +78,7 @@ public class AddressController {
       ApiResponse.ok("Xóa địa chỉ thành công"));
   }
 
+  @Operation(summary = "Đặt làm địa chỉ mặc định")
   @PutMapping("/{id}/default")
   public ResponseEntity<ApiResponse<AddressResponse>> setDefault(
           Authentication auth,

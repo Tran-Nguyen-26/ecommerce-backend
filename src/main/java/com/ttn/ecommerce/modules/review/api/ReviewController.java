@@ -25,17 +25,21 @@ import com.ttn.ecommerce.modules.review.application.dto.response.ProductRatingRe
 import com.ttn.ecommerce.modules.review.application.dto.response.ReviewResponse;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1")
 @RequiredArgsConstructor
+@Tag(name = "Reviews")
 public class ReviewController {
 
   private final ReviewService reviewService;
 
   // Customer viết review
+  @Operation(summary = "Người dùng thêm review cho sản phẩm")
   @PostMapping("/products/{productId}/reviews")
   public ResponseEntity<ApiResponse<ReviewResponse>> create(
           Authentication auth,
@@ -49,6 +53,7 @@ public class ReviewController {
   }
 
   // Public: xem review của product
+  @Operation(summary = "Xem review của sản phẩm")
   @GetMapping("/products/{productId}/reviews")
   public ResponseEntity<ApiResponse<Page<ReviewResponse>>> getReviews(
           @PathVariable UUID productId,
@@ -64,6 +69,7 @@ public class ReviewController {
   }
 
   // Public: rating summary
+  @Operation(summary = "Xem rating của sản phẩm")
   @GetMapping("/products/{productId}/rating")
   public ResponseEntity<ApiResponse<ProductRatingResponse>> getRating(
           @PathVariable UUID productId) {
@@ -72,6 +78,7 @@ public class ReviewController {
   }
 
   // Customer xóa review của mình
+  @Operation(summary = "Người dùng xóa review của mình")
   @DeleteMapping("/reviews/{reviewId}")
   public ResponseEntity<ApiResponse<Void>> delete(
           Authentication auth,
@@ -83,6 +90,7 @@ public class ReviewController {
   }
 
   // Customer xem review của mình
+  @Operation(summary = "Người dùng xem tất cả review của mình")
   @GetMapping("/users/me/reviews")
   public ResponseEntity<ApiResponse<Page<ReviewResponse>>> getMyReviews(
           Authentication auth,

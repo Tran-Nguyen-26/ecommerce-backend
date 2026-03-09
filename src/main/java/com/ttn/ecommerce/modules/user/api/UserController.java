@@ -17,16 +17,20 @@ import com.ttn.ecommerce.modules.user.application.dto.request.UpdateProfileReque
 import com.ttn.ecommerce.modules.user.application.dto.response.UserDetailResponse;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/users")
 @RequiredArgsConstructor
+@Tag(name = "User", description = "Thông tin người dùng")
 public class UserController {
 
   private final UserService userService;
 
+  @Operation(summary = "Xem thông tin cá nhân")
   @GetMapping("/me")
   public ResponseEntity<ApiResponse<UserDetailResponse>> getMe(
         Authentication authentication) {
@@ -34,6 +38,7 @@ public class UserController {
     return ResponseEntity.ok(ApiResponse.ok(userService.getMe(userId)));
   }
 
+  @Operation(summary = "Cập nhật thông tin cá nhân")
   @PutMapping("/me")
   public ResponseEntity<ApiResponse<UserDetailResponse>> updateProfile(
           Authentication auth,
@@ -44,6 +49,7 @@ public class UserController {
           userService.updateProfile(userId, request),"Cập nhật thông tin thành công"));
   }
 
+  @Operation(summary = "Đỏi mật khẩu")
   @PutMapping("/me/password")
   public ResponseEntity<ApiResponse<Void>> changePassword(
           Authentication auth,

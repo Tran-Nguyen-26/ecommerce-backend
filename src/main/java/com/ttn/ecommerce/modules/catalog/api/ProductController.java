@@ -26,16 +26,21 @@ import com.ttn.ecommerce.modules.catalog.application.dto.response.RecommendedSec
 import com.ttn.ecommerce.modules.inventory.application.dto.response.StockCheckResponse;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/products")
 @RequiredArgsConstructor
+@Tag(name = "Products", description = "Xem sản phẩm, tìm kiếm, gợi ý")
 public class ProductController {
 
   private final CatalogQueryService catalogQueryService;
   private final RecommendationService recommendationService;
 
+  @Operation(summary = "Tìm kiếm sản phẩm",
+              description = "Filter theo keyword, category, giá")
   @GetMapping
   public ResponseEntity<ApiResponse<Page<ProductResponse>>> getProducts(
         // Filter params
@@ -86,6 +91,7 @@ public class ProductController {
   }
 
   // ── Recommended — trang chủ : đã login ───────────────────────
+  @Operation(summary = "Sản phẩm gợi ý trang chủ")
   @GetMapping("/recommended")
   public ResponseEntity<ApiResponse<RecommendedSectionResponse>>
           getRecommended(Authentication auth) {
@@ -100,6 +106,7 @@ public class ProductController {
   }
 
   // ── Related — trang chi tiết sản phẩm : chưa login ────────────
+  @Operation(summary = "Sản phẩm liên quan")
   @GetMapping("/{slug}/related")
   public ResponseEntity<ApiResponse<List<RecommendedProductResponse>>> getRelated(
           @PathVariable String slug) {
@@ -107,6 +114,7 @@ public class ProductController {
       recommendationService.getRelated(slug)));
   }
 
+  @Operation(summary = "Chi tiết sản phẩm theo slug")
   @GetMapping("/{slug}")
   public ResponseEntity<ApiResponse<ProductResponse>> getProduct(
         @PathVariable String slug) {
@@ -114,6 +122,7 @@ public class ProductController {
       ApiResponse.ok(catalogQueryService.getProductBySlug(slug)));
   }
 
+  @Operation(summary = "Tồn kho theo slug")
   @GetMapping("/{slug}/stock")
   public ResponseEntity<ApiResponse<List<StockCheckResponse>>> getStock(
           @PathVariable String slug) {

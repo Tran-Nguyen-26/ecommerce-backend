@@ -22,6 +22,8 @@ import com.ttn.ecommerce.modules.order.application.dto.request.VoucherRequest;
 import com.ttn.ecommerce.modules.order.application.dto.response.VoucherResponse;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -29,10 +31,12 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/v1/admin/vouchers")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "ADMIN - VOUCHER", description = "Quản lý mã giảm giá")
 public class AdminVoucherController {
 
   private final VoucherService voucherService;
 
+  @Operation(summary = "Danh sách mã giảm giá")
   @GetMapping
   public ResponseEntity<ApiResponse<Page<VoucherResponse>>> getAll(
           @RequestParam(defaultValue = "0")  int page,
@@ -41,6 +45,7 @@ public class AdminVoucherController {
       voucherService.getAll(PageRequest.of(page, size))));
   }
 
+  @Operation(summary = "Thêm mới mã giảm giá")
   @PostMapping
   public ResponseEntity<ApiResponse<VoucherResponse>> create(
           @Valid @RequestBody VoucherRequest request) {
@@ -49,6 +54,7 @@ public class AdminVoucherController {
         voucherService.create(request),"Tạo voucher thành công"));
   }
 
+  @Operation(summary = "Chỉnh sửa mã giảm giá")
   @PutMapping("/{id}")
   public ResponseEntity<ApiResponse<VoucherResponse>> update(
           @PathVariable UUID id,
@@ -56,6 +62,7 @@ public class AdminVoucherController {
     return ResponseEntity.ok(ApiResponse.ok(voucherService.update(id, request)));
   }
 
+  @Operation(summary = "Xóa mã giảm giá")
   @DeleteMapping("/{id}")
   public ResponseEntity<ApiResponse<Void>> delete(
           @PathVariable UUID id) {

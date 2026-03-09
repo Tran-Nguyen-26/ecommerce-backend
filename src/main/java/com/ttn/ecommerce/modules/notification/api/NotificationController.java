@@ -16,6 +16,8 @@ import com.ttn.ecommerce.infrastructure.security.AuthUtils;
 import com.ttn.ecommerce.modules.notification.application.SseEmitterManager;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -23,10 +25,12 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("/api/v1/notifications")
 @RequiredArgsConstructor
 @Slf4j
+@Tag(name = "Notifications", description = "Thông báo")
 public class NotificationController {
 
   private final SseEmitterManager emitterManager;
 
+  @Operation(summary = "Đăng ký nhận thông báo realtime")
   @GetMapping(value = "/subscribe", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
   public SseEmitter subscribe(Authentication auth) {
     UUID userId = AuthUtils.getCurrentUserId(auth);
@@ -34,6 +38,7 @@ public class NotificationController {
   }
 
   // Admin — xem số connection đang active
+  @Operation(summary = "Admin xem số kết nối đang hoạt động")
   @GetMapping("/admin/connections")
   @PreAuthorize("hasRole('ADMIN')")
   public ResponseEntity<ApiResponse<Map<String, Integer>>> getConnections() {
