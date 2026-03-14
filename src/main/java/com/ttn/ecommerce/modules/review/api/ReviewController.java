@@ -2,7 +2,6 @@ package com.ttn.ecommerce.modules.review.api;
 
 import java.util.UUID;
 
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -24,6 +23,7 @@ import com.ttn.ecommerce.modules.review.application.dto.request.ReviewRequest;
 import com.ttn.ecommerce.modules.review.application.dto.response.ProductRatingResponse;
 import com.ttn.ecommerce.modules.review.application.dto.response.ReviewResponse;
 import com.ttn.ecommerce.shared.response.ApiResponse;
+import com.ttn.ecommerce.shared.response.PageResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -55,7 +55,7 @@ public class ReviewController {
   // Public: xem review của product
   @Operation(summary = "Xem review của sản phẩm")
   @GetMapping("/products/{productId}/reviews")
-  public ResponseEntity<ApiResponse<Page<ReviewResponse>>> getReviews(
+  public ResponseEntity<ApiResponse<PageResponse<ReviewResponse>>> getReviews(
           @PathVariable UUID productId,
           @RequestParam(defaultValue = "0")  int page,
           @RequestParam(defaultValue = "10") int size,
@@ -65,7 +65,7 @@ public class ReviewController {
     Pageable pageable = PageRequest.of(page, size,
       Sort.by(Sort.Direction.fromString(s[1]), s[0]));
     return ResponseEntity.ok(ApiResponse.ok(
-      reviewService.getProductReviews(productId, pageable)));
+      PageResponse.from(reviewService.getProductReviews(productId, pageable))));
   }
 
   // Public: rating summary
@@ -92,12 +92,12 @@ public class ReviewController {
   // Customer xem review của mình
   @Operation(summary = "Người dùng xem tất cả review của mình")
   @GetMapping("/users/me/reviews")
-  public ResponseEntity<ApiResponse<Page<ReviewResponse>>> getMyReviews(
+  public ResponseEntity<ApiResponse<PageResponse<ReviewResponse>>> getMyReviews(
           Authentication auth,
           @RequestParam(defaultValue = "0")  int page,
           @RequestParam(defaultValue = "10") int size) {
     UUID userId = AuthUtils.getCurrentUserId(auth);
     return ResponseEntity.ok(ApiResponse.ok(
-      reviewService.getMyReviews(userId, PageRequest.of(page, size))));
+      PageResponse.from(reviewService.getMyReviews(userId, PageRequest.of(page, size)))));
   }
 }

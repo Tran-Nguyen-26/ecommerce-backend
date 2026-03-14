@@ -1,7 +1,5 @@
 package com.ttn.ecommerce.modules.order.domain;
 
-import java.time.LocalDateTime;
-
 import com.ttn.ecommerce.shared.domain.BaseEntity;
 
 import jakarta.persistence.Column;
@@ -38,7 +36,4 @@ public class OrderStatusHistory extends BaseEntity {
 
   @Column(name = "created_by")
   private String createdBy;  // email hoặc "SYSTEM"
-
-  @Column(name = "created_at", nullable = false)
-  private LocalDateTime createdAt = LocalDateTime.now();
 }

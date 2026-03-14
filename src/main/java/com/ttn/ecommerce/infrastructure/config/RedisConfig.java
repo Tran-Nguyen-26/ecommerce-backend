@@ -18,8 +18,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 public class RedisConfig {
 
   @Bean
-  public RedisTemplate<String, Object> redisTemplate(
-          RedisConnectionFactory factory) {
+  public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory factory) {
 
     RedisTemplate<String, Object> template = new RedisTemplate<>();
     template.setConnectionFactory(factory);
@@ -40,8 +39,7 @@ public class RedisConfig {
     return template;
   }
 
-  @Bean
-  public ObjectMapper objectMapper() {
+  private ObjectMapper objectMapper() {
     ObjectMapper mapper = new ObjectMapper();
     mapper.registerModule(new JavaTimeModule());
     mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);

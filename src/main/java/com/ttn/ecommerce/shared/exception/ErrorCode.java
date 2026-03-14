@@ -13,8 +13,9 @@ public enum ErrorCode {
   INVALID_CREDENTIALS   ("AUTH_001", "Email hoặc mật khẩu không đúng",    HttpStatus.UNAUTHORIZED),
   TOKEN_EXPIRED         ("AUTH_002", "Token đã hết hạn",                  HttpStatus.UNAUTHORIZED),
   TOKEN_INVALID         ("AUTH_003", "Token không hợp lệ",                HttpStatus.UNAUTHORIZED),
-  UNAUTHORIZED          ("AUTH_004", "Bạn chưa đăng nhập",               HttpStatus.UNAUTHORIZED),
-  FORBIDDEN             ("AUTH_005", "Bạn không có quyền thực hiện",     HttpStatus.FORBIDDEN),
+  RESET_TOKEN_INVALID   ("AUTH_004", "Token đã hết hạn hoặc không hợp lệ", HttpStatus.UNAUTHORIZED),
+  UNAUTHORIZED          ("AUTH_005", "Bạn chưa đăng nhập",               HttpStatus.UNAUTHORIZED),
+  FORBIDDEN             ("AUTH_006", "Bạn không có quyền thực hiện",     HttpStatus.FORBIDDEN),
 
   // ── User ───────────────────────────────────────
   USER_NOT_FOUND        ("USER_001", "Không tìm thấy người dùng",         HttpStatus.NOT_FOUND),

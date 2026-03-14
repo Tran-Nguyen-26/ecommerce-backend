@@ -3,7 +3,6 @@ package com.ttn.ecommerce.modules.order.api;
 import java.util.Map;
 import java.util.UUID;
 
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +19,7 @@ import com.ttn.ecommerce.modules.order.application.OrderService;
 import com.ttn.ecommerce.modules.order.application.dto.response.OrderResponse;
 import com.ttn.ecommerce.modules.order.domain.Order;
 import com.ttn.ecommerce.shared.response.ApiResponse;
+import com.ttn.ecommerce.shared.response.PageResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,13 +36,14 @@ public class AdminOrderController {
 
   @Operation(summary = "Danh sách tất cả đơn hàng theo trang thái")
   @GetMapping
-  public ResponseEntity<ApiResponse<Page<OrderResponse>>> getAll(
+  public ResponseEntity<ApiResponse<PageResponse<OrderResponse>>> getAll(
           @RequestParam(required = false) Order.OrderStatus status,
           @RequestParam(defaultValue = "0")  int page,
           @RequestParam(defaultValue = "20") int size) {
     Pageable pageable = PageRequest.of(page, size);
     return ResponseEntity.ok(
-      ApiResponse.ok(orderService.getAllOrders(status, pageable)));
+      ApiResponse.ok(
+        PageResponse.from(orderService.getAllOrders(status, pageable))));
   }
 
   @Operation(summary = "Chi tiết đơn hàng")

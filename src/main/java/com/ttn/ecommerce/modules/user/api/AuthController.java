@@ -12,8 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ttn.ecommerce.modules.user.application.UserService;
 import com.ttn.ecommerce.modules.user.application.dto.response.AuthResponse;
 import com.ttn.ecommerce.modules.user.application.dto.response.UserDetailResponse;
+import com.ttn.ecommerce.modules.user.application.dto.request.ForgotPasswordRequest;
 import com.ttn.ecommerce.modules.user.application.dto.request.LoginRequest;
 import com.ttn.ecommerce.modules.user.application.dto.request.RegisterRequest;
+import com.ttn.ecommerce.modules.user.application.dto.request.ResetPasswordRequest;
 import com.ttn.ecommerce.shared.response.ApiResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -59,5 +61,25 @@ public class AuthController {
           @RequestBody Map<String, String> body) {
     userService.logout(body.get("refreshToken"));
     return ResponseEntity.ok(ApiResponse.ok("Đăng xuất thành công"));
+  }
+
+
+  @Operation(summary = "Quên mật khẩu — gửi email reset")
+  @PostMapping("/forgot-password")
+  public ResponseEntity<ApiResponse<Void>> forgotPassword(
+          @Valid @RequestBody ForgotPasswordRequest request) {
+    userService.forgotPassword(request);
+    // Luôn trả về success — không lộ email có tồn tại không
+    return ResponseEntity.ok(ApiResponse.ok(
+        "Nếu email tồn tại, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu"));
+  }
+
+  @Operation(summary = "Đặt lại mật khẩu")
+  @PostMapping("/reset-password")
+  public ResponseEntity<ApiResponse<Void>> resetPassword(
+          @Valid @RequestBody ResetPasswordRequest request) {
+    userService.resetPassword(request);
+    return ResponseEntity.ok(
+        ApiResponse.ok("Đặt lại mật khẩu thành công"));
   }
 }

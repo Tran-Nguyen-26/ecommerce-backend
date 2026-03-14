@@ -25,6 +25,7 @@ import com.ttn.ecommerce.modules.catalog.application.dto.response.RecommendedPro
 import com.ttn.ecommerce.modules.catalog.application.dto.response.RecommendedSectionResponse;
 import com.ttn.ecommerce.modules.inventory.application.dto.response.StockCheckResponse;
 import com.ttn.ecommerce.shared.response.ApiResponse;
+import com.ttn.ecommerce.shared.response.PageResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -39,10 +40,9 @@ public class ProductController {
   private final CatalogQueryService catalogQueryService;
   private final RecommendationService recommendationService;
 
-  @Operation(summary = "Tìm kiếm sản phẩm",
-              description = "Filter theo keyword, category, giá")
+  @Operation(summary = "Tìm kiếm sản phẩm", description = "Filter theo keyword, category, giá")
   @GetMapping
-  public ResponseEntity<ApiResponse<Page<ProductResponse>>> getProducts(
+  public ResponseEntity<ApiResponse<PageResponse<ProductResponse>>> getProducts(
         // Filter params
         @RequestParam(required = false) String keyword,
         @RequestParam(required = false) UUID categoryId,
@@ -67,7 +67,7 @@ public class ProductController {
     Pageable pageable = buildPageable(page, size, sort);
 
     return ResponseEntity.ok(ApiResponse.ok(
-      catalogQueryService.getProducts(request, pageable)));
+      PageResponse.from(catalogQueryService.getProducts(request, pageable))));
   }
 
   private Pageable buildPageable(int page, int size, String sort) {
@@ -93,8 +93,7 @@ public class ProductController {
   // ── Recommended — trang chủ : đã login ───────────────────────
   @Operation(summary = "Sản phẩm gợi ý trang chủ")
   @GetMapping("/recommended")
-  public ResponseEntity<ApiResponse<RecommendedSectionResponse>>
-          getRecommended(Authentication auth) {
+  public ResponseEntity<ApiResponse<RecommendedSectionResponse>> getRecommended(Authentication auth) {
 
     UUID userId = null;
     if (auth != null && auth.isAuthenticated()) {

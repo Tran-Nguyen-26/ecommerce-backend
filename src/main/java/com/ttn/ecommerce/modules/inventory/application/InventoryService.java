@@ -91,7 +91,7 @@ public class InventoryService {
   }
 
   // ── Order: Giữ hàng khi đặt đơn ──────────────────────
-  @RetryOnOptimisticLock(maxRetries = 3, delayMs = 100)
+  @RetryOnOptimisticLock(maxRetries = 5, delayMs = 50)
   public void reserveStock(String sku, int quantity, UUID orderId) {
     Stock stock = getStockBySku(sku);
 

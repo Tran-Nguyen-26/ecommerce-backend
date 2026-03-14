@@ -2,7 +2,6 @@ package com.ttn.ecommerce.modules.order.api;
 
 import java.util.UUID;
 
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +20,7 @@ import com.ttn.ecommerce.modules.order.application.VoucherService;
 import com.ttn.ecommerce.modules.order.application.dto.request.VoucherRequest;
 import com.ttn.ecommerce.modules.order.application.dto.response.VoucherResponse;
 import com.ttn.ecommerce.shared.response.ApiResponse;
+import com.ttn.ecommerce.shared.response.PageResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,11 +38,11 @@ public class AdminVoucherController {
 
   @Operation(summary = "Danh sách mã giảm giá")
   @GetMapping
-  public ResponseEntity<ApiResponse<Page<VoucherResponse>>> getAll(
+  public ResponseEntity<ApiResponse<PageResponse<VoucherResponse>>> getAll(
           @RequestParam(defaultValue = "0")  int page,
           @RequestParam(defaultValue = "20") int size) {
     return ResponseEntity.ok(ApiResponse.ok(
-      voucherService.getAll(PageRequest.of(page, size))));
+      PageResponse.from(voucherService.getAll(PageRequest.of(page, size)))));
   }
 
   @Operation(summary = "Thêm mới mã giảm giá")
@@ -64,8 +64,7 @@ public class AdminVoucherController {
 
   @Operation(summary = "Xóa mã giảm giá")
   @DeleteMapping("/{id}")
-  public ResponseEntity<ApiResponse<Void>> delete(
-          @PathVariable UUID id) {
+  public ResponseEntity<ApiResponse<Void>> delete(@PathVariable UUID id) {
     voucherService.delete(id);
     return ResponseEntity.ok(ApiResponse.ok("Xóa voucher thành công"));
   }

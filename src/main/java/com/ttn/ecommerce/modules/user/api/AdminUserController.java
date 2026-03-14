@@ -2,7 +2,6 @@ package com.ttn.ecommerce.modules.user.api;
 
 import java.util.UUID;
 
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -21,6 +20,7 @@ import com.ttn.ecommerce.modules.user.application.UserService;
 import com.ttn.ecommerce.modules.user.application.dto.request.AdminUpdateUserStatusRequest;
 import com.ttn.ecommerce.modules.user.application.dto.response.UserDetailResponse;
 import com.ttn.ecommerce.shared.response.ApiResponse;
+import com.ttn.ecommerce.shared.response.PageResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,7 +38,7 @@ public class AdminUserController {
 
   @Operation(summary = "Danh sách users")
   @GetMapping
-  public ResponseEntity<ApiResponse<Page<UserDetailResponse>>> getAll(
+  public ResponseEntity<ApiResponse<PageResponse<UserDetailResponse>>> getAll(
           @RequestParam(required = false) String search,
           @RequestParam(defaultValue = "0")  int page,
           @RequestParam(defaultValue = "20") int size,
@@ -51,8 +51,8 @@ public class AdminUserController {
 
     Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sortParts[0]));
 
-    return ResponseEntity.ok(
-      ApiResponse.ok(userService.getAllUsers(search, pageable)));
+    return ResponseEntity.ok(ApiResponse.ok(
+        PageResponse.from(userService.getAllUsers(search, pageable))));
   }
 
   @Operation(summary = "Thông tin user")

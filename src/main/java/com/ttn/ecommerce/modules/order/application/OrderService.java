@@ -27,7 +27,6 @@ import com.ttn.ecommerce.modules.order.domain.OrderStatusHistory;
 import com.ttn.ecommerce.modules.order.infrastructure.CartItemJpaRepository;
 import com.ttn.ecommerce.modules.order.infrastructure.CartJpaRepository;
 import com.ttn.ecommerce.modules.order.infrastructure.OrderJpaRepository;
-import com.ttn.ecommerce.modules.order.infrastructure.OrderStatusHistoryJpaRepository;
 import com.ttn.ecommerce.shared.event.EventItemInfo;
 import com.ttn.ecommerce.shared.event.EventPublisherPort;
 import com.ttn.ecommerce.shared.event.events.OrderCancelledEvent;
@@ -35,7 +34,6 @@ import com.ttn.ecommerce.shared.event.events.OrderCreatedEvent;
 import com.ttn.ecommerce.shared.event.events.OrderStatusChangedEvent;
 import com.ttn.ecommerce.shared.exception.BusinessException;
 import com.ttn.ecommerce.shared.exception.ErrorCode;
-import com.ttn.ecommerce.shared.shipping.ShippingFeeCalculator;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -50,7 +48,6 @@ public class OrderService {
   private final CartJpaRepository               cartRepository;
   private final CartItemJpaRepository           cartItemRepository;
   private final OrderJpaRepository              orderRepository;
-  private final OrderStatusHistoryJpaRepository historyRepository;
   private final ShippingFeeCalculator shippingFeeCalculator;
   private final VoucherService voucherService;
 
@@ -86,6 +83,7 @@ public class OrderService {
         newItem.setCart(cart);
         newItem.setSku(request.sku());
         newItem.setQuantity(0);
+        cart.getItems().add(newItem);
         return newItem;
       });
 
@@ -241,8 +239,7 @@ public class OrderService {
 
     // Publish event → InventoryEventHandler tự release/restore
     List<EventItemInfo> items = order.getItems().stream()
-      .map(i -> new EventItemInfo(
-        i.getSku(), i.getQuantity()))
+      .map(i -> new EventItemInfo(i.getSku(), i.getQuantity()))
       .toList();
 
     eventPublisher.publish(new OrderCancelledEvent(
@@ -302,6 +299,7 @@ public class OrderService {
     return OrderResponse.from(order);
   }
 
+  //admin update order status
   public OrderResponse updateOrderStatus(UUID orderId, Order.OrderStatus newStatus, String note) {
     Order order = orderRepository.findById(orderId)
       .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
@@ -358,13 +356,42 @@ public class OrderService {
     return new CartResponse(cart.getId(), items, total);
   }
 
-  private OrderStatusHistory buildHistory(Order order,
-          Order.OrderStatus from, Order.OrderStatus to, String by) {
+  private OrderStatusHistory buildHistory(Order order, Order.OrderStatus from, Order.OrderStatus to, String by) {
     OrderStatusHistory h = new OrderStatusHistory();
     h.setOrder(order);
     h.setFromStatus(from);
     h.setToStatus(to);
     h.setCreatedBy(by);
     return h;
+  }
+
+  // order event handler
+  public void confirmOrder(UUID orderId) {
+    updateOrderStatus(orderId,
+      Order.OrderStatus.CONFIRMED, "Thanh toán thành công", "SYSTEM");
+  }
+
+  public void cancelOrderBySystem(UUID orderId) {
+    updateOrderStatus(orderId,
+      Order.OrderStatus.CANCELLED, "Thanh toán thất bại", "SYSTEM");
+  }
+
+  private void updateOrderStatus(UUID orderId, Order.OrderStatus newStatus, String note, String by) {
+    orderRepository.findById(orderId).ifPresent(order -> {
+      Order.OrderStatus prev = order.getStatus();
+      order.setStatus(newStatus);
+      order.setUpdatedAt(LocalDateTime.now());
+
+      OrderStatusHistory history = new OrderStatusHistory();
+      history.setOrder(order);
+      history.setFromStatus(prev);
+      history.setToStatus(newStatus);
+      history.setNote(note);
+      history.setCreatedBy(by);
+      history.setCreatedAt(LocalDateTime.now());
+
+      order.getStatusHistories().add(history);
+      orderRepository.save(order);
+    });
   }
 }

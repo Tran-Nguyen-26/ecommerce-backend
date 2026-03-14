@@ -36,27 +36,26 @@ public class CloudinaryService {
 
   public String upload(MultipartFile file, String folder, String publicId) {
     try {
-        validate(file);
+      validate(file);
 
-        Map<String, Object> options = new HashMap<>();
-        options.put("folder",        "ecommerce/" + folder);
-        options.put("resource_type", "image");
-        options.put("overwrite",     true);
+      Map<String, Object> options = new HashMap<>();
+      options.put("folder",        "ecommerce/" + folder);
+      options.put("resource_type", "image");
+      options.put("overwrite",     true);
 
-        if (publicId != null && !publicId.isBlank()) {
-            options.put("public_id", publicId);
-        }
+      if (publicId != null && !publicId.isBlank()) {
+        options.put("public_id", publicId);
+      }
 
-        Map<?, ?> result = cloudinary.uploader()
-            .upload(file.getBytes(), options);
+      Map<?, ?> result = cloudinary.uploader().upload(file.getBytes(), options);
 
-        String url = (String) result.get("secure_url");
-        log.info("Uploaded to Cloudinary: {}", url);
-        return url;
+      String url = (String) result.get("secure_url");
+      log.info("Uploaded to Cloudinary: {}", url);
+      return url;
 
     } catch (IOException e) {
-        log.error("Upload failed", e);
-        throw new BusinessException(ErrorCode.FILE_UPLOAD_FAILED);
+      log.error("Upload failed", e);
+      throw new BusinessException(ErrorCode.FILE_UPLOAD_FAILED);
     }
   }
 
@@ -65,7 +64,7 @@ public class CloudinaryService {
       if (imageUrl == null || imageUrl.isBlank()) return;
       String publicId = extractPublicId(imageUrl);
       cloudinary.uploader().destroy(publicId,
-          ObjectUtils.asMap("resource_type", "image"));
+        ObjectUtils.asMap("resource_type", "image"));
       log.info("Deleted from Cloudinary: {}", publicId);
     } catch (IOException e) {
       // Không throw — xóa ảnh fail không block flow chính

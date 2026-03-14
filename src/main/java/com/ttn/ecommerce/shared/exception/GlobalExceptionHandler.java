@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -59,6 +60,19 @@ public class GlobalExceptionHandler {
 		public static ErrorResponse of(String code, String message, String path) {
 			return new ErrorResponse(code, message, path, LocalDateTime.now());
 		}
+	}
+
+	@ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+	public ResponseEntity<ErrorResponse> handleOptimisticLock(HttpServletRequest request) {
+		log.warn("Optimistic lock conflict at: {}",
+			request.getRequestURI());
+		return ResponseEntity
+			.status(HttpStatus.CONFLICT)  // 409
+			.body(ErrorResponse.of(
+				"CONFLICT",
+				"Sản phẩm đang được nhiều người mua, " +
+				"vui lòng thử lại",
+				request.getRequestURI()));
 	}
 }
 

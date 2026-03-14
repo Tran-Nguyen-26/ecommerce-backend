@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.util.Map;
 import java.util.UUID;
 
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -25,6 +24,7 @@ import com.ttn.ecommerce.modules.order.application.dto.response.OrderResponse;
 import com.ttn.ecommerce.modules.order.application.dto.response.VoucherValidateResponse;
 import com.ttn.ecommerce.modules.order.application.dto.request.PlaceOrderRequest;
 import com.ttn.ecommerce.shared.response.ApiResponse;
+import com.ttn.ecommerce.shared.response.PageResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -56,14 +56,15 @@ public class OrderController {
 
   @Operation(summary = "Xem danh sách đơn hàng của tôi")
   @GetMapping
-  public ResponseEntity<ApiResponse<Page<OrderResponse>>> getMyOrders(
+  public ResponseEntity<ApiResponse<PageResponse<OrderResponse>>> getMyOrders(
           Authentication auth,
           @RequestParam(defaultValue = "0")  int page,
           @RequestParam(defaultValue = "10") int size) {
     UUID userId = AuthUtils.getCurrentUserId(auth);
     Pageable pageable = PageRequest.of(page, size);
     return ResponseEntity.ok(
-      ApiResponse.ok(orderService.getMyOrders(userId, pageable)));
+      ApiResponse.ok(
+        PageResponse.from(orderService.getMyOrders(userId, pageable))));
   }
 
   @Operation(summary = "Chi tiết đơn hàng")
