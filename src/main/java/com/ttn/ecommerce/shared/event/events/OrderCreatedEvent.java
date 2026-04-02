@@ -6,13 +6,15 @@ import java.util.UUID;
 import com.ttn.ecommerce.shared.event.DomainEvent;
 import com.ttn.ecommerce.shared.event.EventItemInfo;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import lombok.NoArgsConstructor;
 
 @Getter
-@RequiredArgsConstructor
+@NoArgsConstructor
+@AllArgsConstructor
 public class OrderCreatedEvent extends DomainEvent {
-  private final UUID orderId;
-  private final UUID userId;
-  private final List<EventItemInfo> items;
+  private UUID orderId;
+  private UUID userId;
+  private List<EventItemInfo> items;
 }

@@ -1,7 +1,6 @@
 package com.ttn.ecommerce.modules.inventory.application.subscriber;
 
 import org.springframework.context.event.EventListener;
-import org.springframework.stereotype.Component;
 
 import com.ttn.ecommerce.modules.inventory.application.event.InventoryEventHandler;
 import com.ttn.ecommerce.shared.event.events.OrderCancelledEvent;
@@ -11,7 +10,7 @@ import com.ttn.ecommerce.shared.event.events.PaymentFailedEvent;
 
 import lombok.RequiredArgsConstructor;
 
-@Component
+// @Component
 @RequiredArgsConstructor
 public class InventoryEventSubscriber {
 

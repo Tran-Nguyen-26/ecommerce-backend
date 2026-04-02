@@ -1,12 +1,11 @@
 package com.ttn.ecommerce.shared.event;
 
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-@Component
+// @Component
 @RequiredArgsConstructor
 @Slf4j
 public class SpringEventPublisher implements EventPublisherPort {

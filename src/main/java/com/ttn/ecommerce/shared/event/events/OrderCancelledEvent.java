@@ -6,13 +6,15 @@ import java.util.UUID;
 import com.ttn.ecommerce.shared.event.DomainEvent;
 import com.ttn.ecommerce.shared.event.EventItemInfo;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import lombok.NoArgsConstructor;
 
 @Getter
-@RequiredArgsConstructor
+@AllArgsConstructor
+@NoArgsConstructor
 public class OrderCancelledEvent extends DomainEvent {
-  private final UUID orderId;
-  private final List<EventItemInfo> items;
-  private final boolean wasConfirmed; // true = cần restore, false = chỉ release
+  private UUID orderId;
+  private List<EventItemInfo> items;
+  private boolean wasConfirmed; // true = cần restore, false = chỉ release
 }
